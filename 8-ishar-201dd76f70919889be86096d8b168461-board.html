@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex,nofollow,noarchive">
+  <meta name="theme-color" content="#123d35">
+  <title>إشعار | لوحة خاصة</title>
+  <style>
+    :root{--bg:#f4f7f5;--card:#fff;--ink:#162c27;--muted:#65766f;--line:#dfe8e3;--green:#12745e;--amber:#a35d00;--red:#9a3737;--shadow:0 10px 30px #193d3010}
+    *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif}
+    header{background:#123d35;color:#fff;padding:22px max(18px,calc((100vw - 1080px)/2)) 20px}
+    .brand{font-size:1.7rem;font-weight:800;letter-spacing:.01em}.sub{opacity:.82;margin-top:3px;font-size:.92rem}
+    main{max-width:1080px;margin:20px auto;padding:0 16px 40px}.topline{display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap;margin-bottom:12px;color:var(--muted);font-size:.9rem}
+    button{font:inherit;background:#fff;border:1px solid var(--line);border-radius:10px;padding:7px 13px;color:var(--ink);cursor:pointer}button:focus-visible{outline:3px solid #6fc6ad}
+    h2{font-size:1.15rem;margin:0 0 12px}.section{margin-top:20px}.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:11px}
+    .card{background:var(--card);border:1px solid var(--line);border-radius:15px;padding:15px;box-shadow:var(--shadow);min-width:0}.metric .value{font-size:1.65rem;font-weight:800;line-height:1.2}.label{color:var(--muted);font-size:.88rem;margin-top:5px}.hint{color:var(--muted);font-size:.82rem;margin-top:7px}
+    .visitor{background:#eaf5f0;border-color:#c9e4d8}.visitor-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+    .status{display:inline-flex;align-items:center;gap:6px;border-radius:20px;padding:2px 9px;font-size:.78rem;font-weight:700;background:#edf0ee;color:#52625b}.status.active{background:#e4f4ec;color:#166443}.status.paused{background:#fbeaea;color:var(--red)}.status.needs{background:#fff1d9;color:var(--amber)}
+    .table-wrap{overflow:auto;border:1px solid var(--line);border-radius:15px;background:var(--card);box-shadow:var(--shadow)}table{border-collapse:collapse;width:100%;min-width:540px}th,td{padding:10px 13px;text-align:right;border-bottom:1px solid var(--line)}th{font-size:.82rem;color:var(--muted);font-weight:700;background:#fafcfb}tbody tr:last-child td{border-bottom:0}
+    .foot{margin-top:24px;color:var(--muted);font-size:.82rem;border-top:1px solid var(--line);padding-top:14px}.warn{color:#7a5200}.error{color:#963b31}
+    @media(max-width:760px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}header{padding:18px}.visitor-grid{grid-template-columns:1fr}.metric .value{font-size:1.45rem}}
+    @media(max-width:360px){main{padding-inline:10px}.grid{gap:7px}.card{padding:11px}.label{font-size:.8rem}}
+  </style>
+</head>
+<body>
+<header><div class="brand">إشعار</div><div class="sub">ملخص أرقام وحالات، بدون أسماء أو نصوص رسائل أو تفاصيل مالية</div></header>
+<main>
+  <div class="topline"><span id="fresh">جاري تحميل آخر لقطة…</span><button id="refresh" type="button">تحديث الآن</button></div>
+  <section aria-labelledby="visitors-title">
+    <h2 id="visitors-title">المتصلون الآن</h2>
+    <div class="card visitor"><div class="visitor-grid">
+      <div><div class="value" id="v-online">—</div><div class="label">متصلون الآن · آخر 5 دقائق</div></div>
+      <div><div class="value" id="v-today">—</div><div class="label">زيارات اليوم</div></div>
+      <div><div class="value" id="v-browsers">—</div><div class="label">متصفحات اليوم</div></div>
+      <div><div class="value" id="v-total">—</div><div class="label">إجمالي المشاهدات</div></div>
+      <div><div class="value" id="v-last">—</div><div class="label">آخر زيارة</div></div>
+      <div><div class="value" id="v-top">—</div><div class="label">أكثر صفحة اليوم</div></div>
+    </div><div class="hint" id="visitor-note">تحديث الأرقام كل دقيقة.</div></div>
+  </section>
+  <section class="section" aria-labelledby="activity-title">
+    <h2 id="activity-title">ملخص العمل</h2>
+    <div class="grid">
+      <article class="card metric"><div class="value" id="orders">—</div><div class="label">إجمالي الطلبات</div></article>
+      <article class="card metric"><div class="value" id="messages">—</div><div class="label">رسائل العملاء الجديدة</div></article>
+      <article class="card metric"><div class="value" id="offers">—</div><div class="label">العروض المقدمة</div></article>
+      <article class="card metric"><div class="value" id="replies">—</div><div class="label">الردود على العروض</div></article>
+      <article class="card metric"><div class="value" id="books-published">—</div><div class="label">كتب منشورة</div></article>
+      <article class="card metric"><div class="value" id="books-draft">—</div><div class="label">كتب مسودة</div></article>
+      <article class="card metric"><div class="value" id="applications">—</div><div class="label">طلبات/تقديمات منصات</div></article>
+      <article class="card metric"><div class="value" id="platform-count">—</div><div class="label">منصات مسجلة</div></article>
+    </div>
+  </section>
+  <section class="section" aria-labelledby="platforms-title">
+    <h2 id="platforms-title">حالة المنصات</h2>
+    <div class="table-wrap"><table><thead><tr><th>المنصة</th><th>الحالة</th><th>طلبات</th><th>عروض</th><th>آخر تحديث</th></tr></thead><tbody id="platform-rows"><tr><td colspan="5">بانتظار لقطة بيانات موثقة.</td></tr></tbody></table></div>
+  </section>
+  <footer class="foot"><div id="source">المصدر: ملف أرقام مجمعة فقط.</div><div class="hint">تعرض هذه الصفحة تحديثًا لحظيًا للملف العام، أما مصدر الأرقام فسيُحدّث دوريًا بعد وصول تقارير الموظفين.</div><div class="hint warn">الرابط غير مفهرس لكنه ليس وسيلة مصادقة. لا تحفظ فيه معلومات خاصة.</div></footer>
+</main>
+<script>
+(() => {
+  'use strict';
+  const dataUrl = './ishar-201dd76f70919889be86096d8b168461-data.json';
+  const visitorRpc = 'https://mwibowhglunvyduuwtnb.supabase.co/rest/v1/rpc/site_live_stats';
+  const publicAnon = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im13aWJvd2hnbHVudnlkdXV3dG5iIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY3NTM3NjksImV4cCI6MjExMjMyOTc2OX0.7d18LpamFVk9123eHkR59bIF2yCfufrOBm6p80j-P0g';
+  const fmt = new Intl.NumberFormat('ar-EG');
+  const text = (id, value, empty='—') => { document.getElementById(id).textContent = value == null ? empty : value; };
+  const num = value => value == null || !Number.isFinite(Number(value)) ? '—' : fmt.format(Number(value));
+  const when = value => { if(!value) return '—'; const d=new Date(value); return Number.isNaN(d.getTime())?'—':d.toLocaleString('ar-EG',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}); };
+  function render(d){
+    const totals=d.totals||{}; const visitors=d.visitors||{}; const books=d.books||{};
+    text('v-online',num(visitors.online_now)); text('v-today',num(visitors.views_today)); text('v-browsers',num(visitors.browsers_today)); text('v-total',num(visitors.views_total)); text('v-last',when(visitors.last_visit_at)); text('v-top',visitors.top_page_today||'—');
+    text('visitor-note',visitors.generated_at?'مصدر آمن · آخر قراءة '+when(visitors.generated_at):'بانتظار قراءة آمنة لعداد الزوار.');
+    text('orders',num(totals.orders)); text('messages',num(totals.new_customer_messages)); text('offers',num(totals.offers)); text('replies',num(totals.offer_replies));
+    text('books-published',num(books.published)); text('books-draft',num(books.drafts)); text('applications',num(totals.applications));
+    const ps=Array.isArray(d.platforms)?d.platforms:[]; text('platform-count',fmt.format(ps.length));
+    const rows=document.getElementById('platform-rows'); rows.replaceChildren();
+    if(!ps.length){const tr=document.createElement('tr');const td=document.createElement('td');td.colSpan=5;td.textContent='لا توجد لقطة منصات بعد.';tr.append(td);rows.append(tr)}
+    ps.forEach(p=>{const tr=document.createElement('tr');[p.name||'منصة',null,num(p.orders),num(p.offers),when(p.updated_at)].forEach((v,i)=>{const td=document.createElement('td');if(i===1){const s=document.createElement('span');s.className='status '+({active:'active',paused:'paused',needs_action:'needs'}[p.status]||'');s.textContent=({active:'شغال',paused:'موقوف',needs_action:'محتاج خطوة',unknown:'غير محدد'}[p.status]||'غير محدد');td.append(s)}else td.textContent=v;tr.append(td)});rows.append(tr)});
+    text('fresh','آخر تحديث للملف: '+when(d.updated_at));
+    text('source','المصدر: '+(d.source_label||'ملف أرقام مجمعة فقط.'));
+  }
+  async function loadVisitors(){
+    try{
+      const r=await fetch(visitorRpc,{method:'POST',headers:{'apikey':publicAnon,'Authorization':'Bearer '+publicAnon,'Content-Type':'application/json','Accept':'application/json'},body:'{}',cache:'no-store'});
+      if(!r.ok)throw Error('RPC '+r.status);const v=await r.json();
+      text('v-online',num(v.online_now));text('v-today',num(v.views_today));text('v-browsers',num(v.browsers_today));text('v-total',num(v.views_total));text('v-last',when(v.last_visit_at));text('v-top',v.top_page_today||'—');
+      text('visitor-note','آخر قراءة '+when(v.generated_at)+' · '+(v.tz||'توقيت الموقع'));
+    }catch(e){text('visitor-note','تعذّر تحديث عدّاد الزوار الآن.');document.getElementById('visitor-note').classList.add('error')}
+  }
+  async function refresh(){const el=document.getElementById('refresh');el.disabled=true;try{const r=await fetch(dataUrl+'?v='+Date.now(),{cache:'no-store'});if(!r.ok)throw Error();const d=await r.json();render(d)}catch(e){text('fresh','تعذّر تحميل ملف الأرقام.');document.getElementById('fresh').classList.add('error')}finally{el.disabled=false}}
+  async function tick(){await refresh();await loadVisitors()}
+  document.getElementById('refresh').addEventListener('click',tick);tick();setInterval(tick,60000);
+})();
+</script>
+</body>
+</html>
