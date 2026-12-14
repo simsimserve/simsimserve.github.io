@@ -1,0 +1,457 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#fdfcfb">
+<title>SimSim Serve — أداة مراسلة اللي كلّموا البيدج</title>
+<style>
+  :root{
+    --ink:#4d3533; --ink2:rgba(77,53,51,.7); --ink3:rgba(77,53,51,.5);
+    --line:rgba(77,53,51,.12); --page:#fdfcfb; --card:#fff; --raised:#f6f2ef;
+    --teal:#73a89a; --danger:#ed313e; --radius:20px;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    background:var(--page); color:var(--ink);
+    font-family:"Segoe UI","Noto Kufi Arabic",Tahoma,Arial,sans-serif;
+    font-size:16px; line-height:1.7;
+    padding:16px 12px 40px;
+  }
+  .wrap{max-width:640px;margin:0 auto}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:20px 18px}
+  header.top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px}
+  .brand{font-weight:700;font-size:15px;color:var(--ink2)}
+  .brand a{color:inherit;text-decoration:none}
+  h1{font-size:26px;line-height:1.35;margin:6px 0 8px}
+  .fact{color:var(--teal);font-weight:600;font-size:15px;margin:0 0 10px}
+  .intro{margin:0;color:var(--ink);font-size:15px}
+  h2{font-size:19px;margin:26px 0 8px}
+  h3{font-size:15px;margin:18px 0 6px;color:var(--ink2)}
+  p{margin:8px 0}
+  .muted{color:var(--ink2);font-size:14px}
+  ol,ul{padding-inline-start:20px;margin:8px 0}
+  li{margin:6px 0}
+  .note{background:var(--raised);border-radius:14px;padding:12px 14px;font-size:14px;margin:10px 0}
+  .note b{display:block;margin-bottom:2px}
+  .bar{height:8px;border-radius:999px;background:rgba(77,53,51,.1);overflow:hidden;margin:6px 0 10px}
+  .bar > i{display:block;height:100%;width:0;background:var(--teal);transition:width .3s ease}
+  .person{margin-top:14px}
+  .person .lbl{font-size:13px;color:var(--ink2)}
+  .person .nm{margin:2px 0 0;font-size:21px;font-weight:700;overflow-wrap:anywhere}
+  .person .hint{font-size:13px;color:var(--ink2);margin:4px 0 0}
+  .msg{margin:12px 0 0;padding:14px;border-radius:14px;background:var(--raised);font-size:17px;line-height:1.7;white-space:pre-wrap;overflow-wrap:anywhere}
+  .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:12px}
+  button{
+    font:inherit;font-size:15px;min-height:46px;padding:10px 18px;border-radius:12px;
+    border:1px solid var(--line);background:#fff;color:var(--ink);cursor:pointer;
+  }
+  button.primary{background:var(--ink);border-color:var(--ink);color:#fff;font-weight:600}
+  button.ghost{background:transparent;border-color:transparent;color:var(--ink2);text-decoration:underline}
+  button:disabled{opacity:.45;cursor:not-allowed}
+  button:focus-visible{outline:2px solid var(--teal);outline-offset:2px}
+  .timer{margin:16px 0 4px;display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+  .timer .num{font-size:30px;font-weight:700;font-variant-numeric:tabular-nums}
+  .timer .ready{font-size:16px;font-weight:700;color:var(--teal)}
+  label.lbl{display:block;font-size:14px;color:var(--ink2);margin:12px 0 6px}
+  textarea,input[type=text],input[type=number]{
+    width:100%;font:inherit;font-size:16px;color:var(--ink);background:#fff;
+    border:1px solid var(--line);border-radius:12px;padding:12px;line-height:1.6;
+  }
+  textarea{min-height:132px;resize:vertical}
+  textarea.msg-edit{min-height:96px}
+  textarea.csv{min-height:108px;font-family:ui-monospace,Menlo,monospace;font-size:13px;direction:ltr;text-align:left}
+  input[type=number]{max-width:140px}
+  .items{margin:6px 0 0;border-top:1px solid var(--line)}
+  .item{display:flex;justify-content:space-between;gap:10px;padding:10px 2px;border-bottom:1px solid var(--line);font-size:15px}
+  .item .who{overflow-wrap:anywhere}
+  .item .st{color:var(--ink2);font-size:13px;white-space:nowrap}
+  .empty{color:var(--ink2);font-size:14px;margin:8px 0}
+  .toast{
+    position:fixed;inset-inline:12px;bottom:16px;margin:0 auto;max-width:600px;
+    background:var(--ink);color:#fff;padding:12px 16px;border-radius:12px;
+    font-size:14px;text-align:center;opacity:0;pointer-events:none;transition:opacity .2s;
+    z-index:9;
+  }
+  .toast.on{opacity:1}
+  footer{margin-top:22px;font-size:13px;color:var(--ink2);text-align:center}
+  a{color:var(--ink)}
+  @media (max-width:420px){
+    body{padding:10px 8px 32px}
+    .card{padding:16px 14px}
+    h1{font-size:23px}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="card">
+    <header class="top">
+      <div class="brand"><a href="https://simsimserve.github.io/">SimSim Serve</a></div>
+      <div class="brand">أداة مجانية</div>
+    </header>
+
+    <h1>رسالة واحدة لكل اللي كلّموك</h1>
+    <p class="fact" id="fact">لسه مفيش قايمة</p>
+    <p class="intro">بتلزق قايمة اللي كلّموا البيدج أو الحساب، والصفحة تديك واحد واحد مع النص جاهز وفاصل زمني بين كل واحد والتاني. الإرسال نفسه إنت بتعمله في ماسنجر.</p>
+
+    <h2>إزاي تستخدمها</h2>
+    <ol>
+      <li>الزق الأسماء أو اللينكات في «قايمة الناس» واضغط «أضف للقايمة».</li>
+      <li>افتح ماسنجر، دوّر على الشخص اللي ظاهر، واضغط «نسخ النص» والصقه وابعته.</li>
+      <li>ارجع للصفحة، استنى الفاصل يخلص، واضغط «اتبعت». اللي بعده هيظهر لوحده.</li>
+    </ol>
+    <div class="note"><b>مفيش إرسال تلقائي</b>الصفحة مش بتتصل بفيسبوك ومش بتسجل دخول. مفيش أي رسالة بتتبعت من هنا، عشان حسابك والبيدج ما يتقفلوش. النسخ واللصق والإرسال بإيدك.</div>
+
+    <h2>المراسلة</h2>
+    <div id="panel"></div>
+
+    <h2>قايمة الناس</h2>
+    <p class="muted">سطر لكل واحد. لو عايز تحط لينك البروفايل، خليه في نفس سطر الاسم. السطر اللي فيه لينك لوحده بيتحسب شخص لوحده. التكرار بيتشال لوحده.</p>
+    <label class="lbl" for="names">الأسماء أو اللينكات</label>
+    <textarea id="names" placeholder="الزق الأسماء أو اللينكات هنا، سطر لكل واحد"></textarea>
+    <div class="row">
+      <button class="primary" id="add">أضف للقايمة</button>
+      <button class="ghost" id="reset">مسح كل حاجة</button>
+    </div>
+    <p class="muted" id="count">عدد الأسماء في القايمة 0، وأقصى عدد 500.</p>
+
+    <h2>النص اللي هتبعته</h2>
+    <label class="lbl" for="message">نص الرسالة</label>
+    <textarea id="message" class="msg-edit"></textarea>
+    <p class="muted">عدّله زي ما تحب. النص بيتنسخ زي ما هو مكتوب هنا.</p>
+
+    <h2>الفاصل الزمني</h2>
+    <label class="lbl" for="interval">الفاصل بين الرسايل (ثانية)</label>
+    <input type="number" id="interval" min="5" max="600" step="5" inputmode="numeric">
+    <p class="muted">الافتراضي 60 ثانية. الفاصل بيبدأ من أول ما الشخص يظهر قدامك، وأزرار الانتقال بتتقفل لحد ما يخلص.</p>
+
+    <h2>حالة القايمة</h2>
+    <p id="stats" class="muted">اتبعت 0، واتخطى 0، وفاضل 0.</p>
+    <h3>اتبعتلهم</h3>
+    <div class="items" id="sentList"></div>
+    <h3>فاضل</h3>
+    <div class="items" id="pendList"></div>
+    <div id="skipWrap" hidden>
+      <h3>اتخطى</h3>
+      <div class="items" id="skipList"></div>
+    </div>
+
+    <h2>تصدير CSV</h2>
+    <p class="muted">بيتحمّل ملف بيفتح في Excel أو Google Sheets. ولو التحميل اتمنع، انسخ النص اللي تحت.</p>
+    <div class="row">
+      <button class="primary" id="download">تحميل ملف CSV</button>
+      <button id="copyCsv">نسخ CSV</button>
+    </div>
+    <textarea id="csv" class="csv" readonly></textarea>
+
+    <footer>الحالة بتتحفظ على الجهاز ده لوحده، وتفضل موجودة لو قفلت الصفحة وفتحتها تاني.</footer>
+  </div>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function(){
+  "use strict";
+  var KEY = "simsim-inbox-helper.v1";
+  var MAX = 500;
+  var DEFAULT_MESSAGE = "أهلاً بك، شكراً إنك كلّمتنا على صفحتنا. لو لسه محتاج أي حاجة قوللي وأنا تحت أمرك.";
+  var WORDS = { pending: "فاضل", sent: "اتبعت", skipped: "اتخطى" };
+
+  var empty = { items: [], draft: "", message: DEFAULT_MESSAGE, intervalSec: "60", cursor: 0, startedAt: null };
+  var state = load();
+  var confirmReset = false;
+  var now = Date.now();
+
+  var el = {
+    fact: document.getElementById("fact"),
+    panel: document.getElementById("panel"),
+    names: document.getElementById("names"),
+    add: document.getElementById("add"),
+    reset: document.getElementById("reset"),
+    count: document.getElementById("count"),
+    message: document.getElementById("message"),
+    interval: document.getElementById("interval"),
+    stats: document.getElementById("stats"),
+    sentList: document.getElementById("sentList"),
+    pendList: document.getElementById("pendList"),
+    skipList: document.getElementById("skipList"),
+    skipWrap: document.getElementById("skipWrap"),
+    csv: document.getElementById("csv"),
+    download: document.getElementById("download"),
+    copyCsv: document.getElementById("copyCsv"),
+    toast: document.getElementById("toast")
+  };
+
+  function load(){
+    try{
+      var raw = window.localStorage.getItem(KEY);
+      if(!raw) return clone(empty);
+      var parsed = JSON.parse(raw);
+      return normalize(parsed);
+    }catch(e){ return clone(empty); }
+  }
+  function clone(o){ return JSON.parse(JSON.stringify(o)); }
+  function normalize(saved){
+    var s = clone(empty);
+    if(saved && typeof saved === "object"){
+      if(Array.isArray(saved.items)) s.items = saved.items.filter(function(it){ return it && it.name; }).map(function(it){
+        return { id: it.id || newId(), name: String(it.name), status: (it.status === "sent" || it.status === "skipped") ? it.status : "pending", link: it.link || undefined };
+      }).slice(0, MAX);
+      if(typeof saved.draft === "string") s.draft = saved.draft;
+      if(typeof saved.message === "string" && saved.message.trim()) s.message = saved.message;
+      if(typeof saved.intervalSec === "string") s.intervalSec = saved.intervalSec;
+      if(typeof saved.cursor === "number") s.cursor = saved.cursor;
+      if(typeof saved.startedAt === "number") s.startedAt = saved.startedAt;
+    }
+    return s;
+  }
+  function save(){
+    try{ window.localStorage.setItem(KEY, JSON.stringify(state)); }
+    catch(e){ toast("المتصفح مش بيسمح بالحفظ هنا، الحالة هتفضل في الصفحة بس"); }
+  }
+  function newId(){ return Date.now().toString(36) + "-" + Math.random().toString(36).slice(2, 7); }
+
+  function isLink(v){ return /^https?:\/\//i.test(v); }
+  function lines(text){ return String(text || "").split(/\r?\n/).map(function(l){ return l.trim(); }).filter(function(l){ return l.length > 0; }); }
+  function parseEntries(text){
+    return lines(text).map(function(line){
+      var m = line.match(/https?:\/\/\S+/i);
+      if(!m) return { name: line };
+      var link = m[0];
+      var at = m.index || 0;
+      var name = (line.slice(0, at) + " " + line.slice(at + link.length)).replace(/[\s,|،\-–]+$/u, "").replace(/^[\s,|،\-–]+/u, "").trim();
+      return { name: name || link, link: link };
+    });
+  }
+  function secondsOf(v){
+    var n = Number(String(v).trim());
+    if(!isFinite(n) || n <= 0) return 60;
+    return Math.min(600, Math.max(5, Math.round(n)));
+  }
+  function firstPending(items){
+    for(var i = 0; i < items.length; i++) if(items[i].status === "pending") return i;
+    return -1;
+  }
+  function nextPending(items, from){
+    for(var i = from + 1; i < items.length; i++) if(items[i].status === "pending") return i;
+    for(var j = 0; j < items.length; j++) if(items[j].status === "pending") return j;
+    return -1;
+  }
+
+  function toast(text){
+    el.toast.textContent = text;
+    el.toast.className = "toast on";
+    clearTimeout(toast._t);
+    toast._t = setTimeout(function(){ el.toast.className = "toast"; }, 2600);
+  }
+  function copyText(text, okText){
+    function fallback(){
+      var ta = document.createElement("textarea");
+      ta.value = text;
+      ta.setAttribute("readonly", "");
+      ta.style.position = "fixed";
+      ta.style.top = "-1000px";
+      document.body.appendChild(ta);
+      ta.select();
+      var ok = false;
+      try{ ok = document.execCommand("copy"); }catch(e){ ok = false; }
+      document.body.removeChild(ta);
+      toast(ok ? okText : "النسخ اتمنع من المتصفح، حدد النص وانسخه بإيدك");
+    }
+    if(navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(text).then(function(){ toast(okText); }, fallback);
+    } else fallback();
+  }
+
+  function currentIndex(){
+    if(state.items[state.cursor] && state.items[state.cursor].status === "pending") return state.cursor;
+    return firstPending(state.items);
+  }
+
+  function render(){
+    var items = state.items;
+    var total = items.length;
+    var done = items.filter(function(i){ return i.status !== "pending"; }).length;
+    var sent = items.filter(function(i){ return i.status === "sent"; }).length;
+    var skipped = items.filter(function(i){ return i.status === "skipped"; }).length;
+    var waiting = items.filter(function(i){ return i.status === "pending"; }).length;
+    var idx = currentIndex();
+    var current = idx >= 0 ? items[idx] : null;
+
+    el.fact.textContent = total ? ("فاضل " + waiting + " من " + total) : "لسه مفيش قايمة";
+    el.count.textContent = "عدد الأسماء في القايمة " + total + "، وأقصى عدد " + MAX + ".";
+    el.stats.textContent = "اتبعت " + sent + "، واتخطى " + skipped + "، وفاضل " + waiting + ".";
+
+    // panel
+    var html = "";
+    if(total === 0){
+      html += '<div class="note"><b>لسه مفيش قايمة</b>الزق أسماء أو لينكات اللي كلّموا البيدج في خانة «قايمة الناس» اللي تحت، واضغط «أضف للقايمة». بعدها هتظهر هنا واحد واحد.</div>';
+    } else {
+      var pct = total ? Math.round((done / total) * 100) : 0;
+      html += '<div class="bar" role="progressbar" aria-valuemin="0" aria-valuemax="' + total + '" aria-valuenow="' + done + '"><i style="width:' + pct + '%"></i></div>';
+      html += '<p class="muted">خلصت ' + done + ' من ' + total + '، وفاضل ' + waiting + '.</p>';
+    }
+
+    if(current){
+      var intervalMs = secondsOf(state.intervalSec) * 1000;
+      var left = state.startedAt ? Math.max(0, intervalMs - (now - state.startedAt)) : 0;
+      var locked = left > 0;
+      html += '<div class="person"><div class="lbl">اللي عليه الدور</div><p class="nm">' + esc(current.name) + "</p>";
+      if(current.link) html += '<p class="hint">ده لينك البروفايل بتاعه. افتحه عشان توصله في ماسنجر.</p>';
+      html += "</div>";
+      html += '<p class="msg">' + esc(state.message) + "</p>";
+      html += '<div class="row"><button class="primary" id="copyMsg">نسخ النص</button>';
+      if(current.link) html += '<a href="' + esc(current.link) + '" target="_blank" rel="noreferrer"><button type="button">افتح البروفايل</button></a>';
+      html += "</div>";
+      html += '<div class="timer">' + (locked
+        ? '<span class="num">' + Math.ceil(left / 1000) + '</span> <span class="muted">ثانية باقية قبل الانتقال للي بعده</span>'
+        : '<span class="ready">الفاصل خلص، انقل للي بعده</span>') + "</div>";
+      html += '<div class="row">'
+        + '<button class="primary" id="markSent"' + (locked ? " disabled" : "") + '>اتبعت</button>'
+        + '<button id="markSkip"' + (locked ? " disabled" : "") + '>تخطى</button>'
+        + '<button class="ghost" id="nextBtn"' + (locked || waiting < 2 ? " disabled" : "") + '>التالي</button>'
+        + "</div>";
+      if(waiting < 2) html += '<p class="muted">مفيش حد تاني مستني غير اللي قدامك.</p>';
+    } else if(total > 0){
+      html += '<div class="note"><b>خلصت القايمة</b>كل الأسماء اتسجلت. تقدر تلزق قايمة جديدة تحت، أو تنزّل النتيجة CSV.</div>';
+    }
+    el.panel.innerHTML = html;
+
+    var copyBtn = document.getElementById("copyMsg");
+    if(copyBtn) copyBtn.addEventListener("click", function(){ copyText(state.message, "النص اتنسخ"); });
+    var ms = document.getElementById("markSent");
+    if(ms) ms.addEventListener("click", function(){ finish("sent"); });
+    var mk = document.getElementById("markSkip");
+    if(mk) mk.addEventListener("click", function(){ finish("skipped"); });
+    var nb = document.getElementById("nextBtn");
+    if(nb) nb.addEventListener("click", skipAhead);
+
+    // lists
+    el.sentList.innerHTML = rows(items, "sent") || '<p class="empty">لسه محدش اتسجل.</p>';
+    el.pendList.innerHTML = rows(items, "pending") || '<p class="empty">مفيش حد فاضل.</p>';
+    el.skipList.innerHTML = rows(items, "skipped");
+    el.skipWrap.hidden = skipped === 0;
+
+    // csv
+    el.csv.value = csvText();
+
+    // inputs
+    if(document.activeElement !== el.names) el.names.value = state.draft;
+    if(document.activeElement !== el.message) el.message.value = state.message;
+    if(document.activeElement !== el.interval) el.interval.value = secondsOf(state.intervalSec);
+
+    el.add.disabled = lines(state.draft).length === 0;
+    el.reset.textContent = confirmReset ? "متأكد؟ اضغط تاني للمسح" : "مسح كل حاجة";
+  }
+
+  function rows(items, status){
+    var out = "";
+    for(var i = 0; i < items.length; i++){
+      if(items[i].status !== status) continue;
+      out += '<div class="item"><span class="who">' + (i + 1) + ". " + esc(items[i].name) + '</span><span class="st">' + WORDS[status] + "</span></div>";
+    }
+    return out;
+  }
+  function esc(v){
+    return String(v).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+  }
+  function csvText(){
+    var out = ['"الاسم","الحالة","اللينك"'];
+    state.items.forEach(function(it){
+      out.push('"' + it.name.replace(/"/g, '""') + '","' + WORDS[it.status] + '","' + (it.link || "") + '"');
+    });
+    return out.join("\r\n");
+  }
+
+  function finish(status){
+    var idx = currentIndex();
+    if(idx < 0) return;
+    var intervalMs = secondsOf(state.intervalSec) * 1000;
+    if(state.startedAt && intervalMs - (Date.now() - state.startedAt) > 0) return;
+    state.items[idx].status = status;
+    var nxt = nextPending(state.items, idx);
+    state.cursor = nxt >= 0 ? nxt : idx;
+    state.startedAt = Date.now();
+    now = Date.now();
+    save(); render();
+  }
+  function skipAhead(){
+    var idx = currentIndex();
+    if(idx < 0) return;
+    var intervalMs = secondsOf(state.intervalSec) * 1000;
+    if(state.startedAt && intervalMs - (Date.now() - state.startedAt) > 0) return;
+    var nxt = nextPending(state.items, idx);
+    if(nxt < 0 || nxt === idx) return;
+    state.cursor = nxt;
+    state.startedAt = Date.now();
+    now = Date.now();
+    save(); render();
+  }
+  function addNames(){
+    var entries = parseEntries(state.draft);
+    if(!entries.length) return;
+    var seen = {};
+    state.items.forEach(function(it){ seen[it.name.trim().toLowerCase()] = true; });
+    var added = [];
+    entries.forEach(function(entry){
+      var key = entry.name.trim().toLowerCase();
+      if(!key || seen[key]) return;
+      seen[key] = true;
+      added.push({ id: newId(), name: entry.name, status: "pending", link: entry.link || undefined });
+    });
+    if(!added.length){ state.draft = ""; save(); render(); toast("كل الأسماء دي موجودة في القايمة"); return; }
+    var hadCurrent = firstPending(state.items) >= 0;
+    state.items = state.items.concat(added).slice(0, MAX);
+    state.draft = "";
+    if(!hadCurrent){ state.cursor = firstPending(state.items); state.startedAt = Date.now(); }
+    now = Date.now();
+    save(); render();
+    toast("اتضاف " + added.length + " اسم");
+  }
+
+  el.names.addEventListener("input", function(){ state.draft = el.names.value; save(); el.add.disabled = lines(state.draft).length === 0; });
+  el.message.addEventListener("input", function(){ state.message = el.message.value; save(); });
+  el.interval.addEventListener("input", function(){ state.intervalSec = el.interval.value; save(); now = Date.now(); render(); });
+  el.add.addEventListener("click", addNames);
+  el.reset.addEventListener("click", function(){
+    if(!confirmReset){ confirmReset = true; render(); return; }
+    state = clone(empty);
+    confirmReset = false;
+    save(); render();
+    toast("اتمسح كله");
+  });
+  el.download.addEventListener("click", function(){
+    try{
+      var blob = new Blob(["\ufeff" + csvText()], { type: "text/csv;charset=utf-8" });
+      var url = URL.createObjectURL(blob);
+      var a = document.createElement("a");
+      a.href = url;
+      a.download = "simsim-inbox-" + new Date().toISOString().slice(0, 10) + ".csv";
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(function(){ URL.revokeObjectURL(url); }, 4000);
+      toast("الملف نزل على جهازك");
+    }catch(e){ toast("المتصفح منع التحميل، انسخ النص اللي تحت"); }
+  });
+  el.copyCsv.addEventListener("click", function(){ copyText(csvText(), "الـCSV اتنسخ"); });
+
+  setInterval(function(){
+    var intervalMs = secondsOf(state.intervalSec) * 1000;
+    var idx = currentIndex();
+    if(idx < 0 || !state.startedAt) return;
+    var left = intervalMs - (Date.now() - state.startedAt);
+    var wasLocked = now && (intervalMs - (now - state.startedAt) > 0);
+    now = Date.now();
+    if(left > 0 || wasLocked) render();
+  }, 500);
+
+  window.addEventListener("storage", function(e){ if(e.key === KEY){ state = load(); render(); } });
+
+  render();
+})();
+</script>
+</body>
+</html>
