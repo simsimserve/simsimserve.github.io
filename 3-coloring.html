@@ -14,7 +14,7 @@
 <meta property="og:type" content="product">
 <meta name="theme-color" content="#0f766e">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230f766e'/%3E%3Ccircle cx='32' cy='32' r='12' fill='%23ffffff'/%3E%3C/svg%3E">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' https://*.supabase.co; frame-ancestors 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' https://*.supabase.co https://api.web3forms.com; frame-ancestors 'none'; base-uri 'none'; form-action 'none'">
 <link rel="preload" href="/fonts/1-cairo-arabic.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/fonts/2-cairo-latin.woff2" as="font" type="font/woff2" crossorigin>
 <style>
@@ -336,8 +336,33 @@ if(form){
       if(r.error){console.error(r.error.message);
         showOk("<b>الطلب ماتسجلش</b><div>حصل خطأ وإحنا بنسجل الطلب. جرّب تاني بعد شوية، أو ابعتلنا على professormala.official@gmail.com.</div>");
         form.querySelectorAll(".field").forEach(el=>el.hidden=false);sub.hidden=false;return;}
+      const ALERT_KEY="20f9d5f4-7127-4340-8c48-9628fe8a0184";
+      async function sendAlert(attempt){
+        try{
+          const fd=new FormData();
+          fd.append("access_key",ALERT_KEY);
+          fd.append("subject","طلب جديد "+oid+" — "+payload.service);
+          fd.append("from_name","موقع SimSim Serve");
+          fd.append("email",payload.email||"no-reply@simsimserve.github.io");
+          fd.append("order_id",oid);
+          fd.append("customer_name",payload.name);
+          fd.append("country",payload.country);
+          fd.append("phone",payload.phone);
+          fd.append("customer_email",payload.email||"—");
+          fd.append("service",payload.service);
+          fd.append("details",payload.details);
+          fd.append("time",new Date().toISOString());
+          const res=await fetch("https://api.web3forms.com/submit",{method:"POST",body:fd});
+          const j=await res.json().catch(function(){return {};});
+          if(res.ok&&j&&j.success)return true;
+        }catch(e){}
+        if(attempt<3){await new Promise(function(z){setTimeout(z,attempt*2000);});return sendAlert(attempt+1);}
+        return false;
+      }
+      const alertOk=await sendAlert(1);
       let html="<b>تم استلام طلبك</b><div>رقم طلبك: "+oid+" — احتفظ بالرقم ده.</div><div>هنبعتلك رقم التحويل على الإيميل.</div>";
       if(hadFile)html+="<div>الملف اللي اخترته مش بيترفع مع الطلب — ابعته على professormala.official@gmail.com واكتب رقم الطلب.</div>";
+      if(!alertOk)html+="<div style=\"color:#b42318\">الإشعار مابعتش لفريقنا دلوقتي — من فضلك ابعتلنا على professormala.official@gmail.com واكتب رقم الطلب "+oid+".</div>";
       const again=document.createElement("button");
       again.type="button";again.className="btn btn-ghost btn-sm";again.textContent="اطلب حاجة تانية";
       again.onclick=function(){form.reset();showForm();form.scrollIntoView({block:"start"});};
