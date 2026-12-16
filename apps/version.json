@@ -1,0 +1,34 @@
+{
+  "updated": "2026-12-16T15:10:00Z",
+  "note": "Update manifest. Apps check this file only when the user taps the update button.",
+  "apps": {
+    "com.smsm.simsimplay2": {
+      "name": "سمسم بلاي",
+      "version": "3.0",
+      "versionCode": 30,
+      "apk": "https://simsimserve.github.io/apps/SimSimPlay-3.0.apk",
+      "notes": "مشغل أغانيك المختارة في الخلفية مع تيك توك، أوفلاين، بدون إعلانات."
+    },
+    "com.simsim.clicker": {
+      "name": "أوتو كليكر",
+      "version": "8.5",
+      "versionCode": 85,
+      "apk": "https://simsimserve.github.io/apps/AutoClickerSimsim-8.5.apk",
+      "notes": "الشريط العائم، محرر الوقت، دائرة التمرير، وزرار ✕ اللي بيطوي كل حاجة."
+    },
+    "com.simsim.netwatch": {
+      "name": "مين على شبكتي",
+      "version": "1.1",
+      "versionCode": 11,
+      "apk": "https://simsimserve.github.io/apps/SimSimNetWatch-1.1.apk",
+      "notes": "الأجهزة المتصلة على نفس الواي فاي + تنبيه الجهاز الجديد."
+    },
+    "com.simsim.security": {
+      "name": "SimSim Clean",
+      "version": "1.0",
+      "versionCode": 10,
+      "apk": "https://simsimserve.github.io/apps/SimSimSecurity-1.0.apk",
+      "notes": "فحص الجهاز، الملفات المخفية، وتنظيف الملفات المؤقتة."
+    }
+  }
+}
