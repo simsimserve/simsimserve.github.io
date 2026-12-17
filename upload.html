@@ -61,7 +61,7 @@ footer{text-align:center;color:#9aa1a9;font-size:.78rem;padding-top:6px}
     <input id="file" type="file" accept="image/*">
 
     <div class="prev" id="prev" hidden>
-      <img id="thumb" alt="">
+      <img id="thumb" alt="" hidden style="display:none">
       <div class="meta"><b id="fname"></b><span id="fsize"></span></div>
     </div>
 
@@ -141,7 +141,9 @@ footer{text-align:center;color:#9aa1a9;font-size:.78rem;padding-top:6px}
     prev.hidden = false;
     go.disabled = false;
     if (thumb.src) URL.revokeObjectURL(thumb.src);
+    thumb.removeAttribute("src"); thumb.hidden = true; thumb.style.display = "none";
     thumb.src = URL.createObjectURL(f);
+    thumb.hidden = false; thumb.style.display = "";
   }
 
   drop.addEventListener("click", function(){ file.click(); });
