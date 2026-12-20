@@ -38,6 +38,22 @@ input[type=password],input[type=text],select{width:100%;border:1px solid var(--l
 .login .btn{width:100%;margin-top:12px;padding:12px}
 .err{display:none;margin-top:10px;border:1px solid #f3c9c5;background:#fff7f6;color:var(--err);border-radius:11px;padding:9px 12px;font-size:.84rem}
 .err.on{display:block}
+/* --- PIN gate + device trust (added) --- */
+.gate{max-width:420px;margin:8vh auto 0;padding:24px;text-align:center}
+.gate h1{font-size:1.12rem;margin:0 0 6px}
+.gate p{margin:0 0 16px;color:var(--mut);font-size:.88rem}
+.pin-dots{display:flex;justify-content:center;gap:10px;margin:6px 0 16px;direction:ltr}
+.pin-dots i{width:14px;height:14px;border-radius:50%;border:2px solid var(--line);background:#fff}
+.pin-dots i.on{background:var(--brand);border-color:var(--brand)}
+#pinIn{text-align:center;letter-spacing:.55em;font-size:1.35rem;font-weight:800;direction:ltr;padding:14px 10px}
+.sec-grid{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+.sec-box{border-top:1px solid var(--line);padding-top:12px;margin-top:12px}
+.dev{display:flex;align-items:center;gap:10px;border:1px solid var(--line);border-radius:12px;padding:9px 12px;margin-top:8px;font-size:.84rem}
+.dev b{font-weight:700}
+.dev .meta{color:var(--mut);font-size:.78rem}
+.dev .me{margin-inline-start:auto;background:#e9f6f4;color:#0b5c56;border-radius:999px;padding:2px 9px;font-size:.72rem;font-weight:700}
+.dev .warn{color:#a21c1c;font-weight:700}
+
 .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;margin-bottom:14px}
 .stat{padding:14px 16px}
 .stat b{display:block;font-size:1.35rem;font-variant-numeric:tabular-nums;unicode-bidi:isolate}
@@ -112,6 +128,16 @@ input[type=password],input[type=text],select{width:100%;border:1px solid var(--l
     </details>
   </section>
 
+
+  <section class="card gate" id="gateBox" hidden>
+    <h1>خطوة الـPIN</h1>
+    <p id="gateSub">اكتب الـPIN المكوّن من 6 أرقام.</p>
+    <div class="pin-dots" id="pinDots"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+    <input id="pinIn" type="password" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="••••••">
+    <button class="btn primary" id="pinGo" type="button" style="width:100%;margin-top:12px;padding:12px">دخول</button>
+    <div class="err" id="gateErr"></div>
+  </section>
+
   <section id="dash" hidden>
     <div class="stats">
       <div class="card stat"><b id="stImages">—</b><span>صورة محفوظة</span></div>
@@ -143,6 +169,30 @@ input[type=password],input[type=text],select{width:100%;border:1px solid var(--l
       <p style="font-size:.76rem;color:#a21c1c;margin:8px 0 0">لو اللينك اتسرب: اضغط «توليد توكن جديد» — اللينك القديم بيقف فورًا.</p>
     </div>
 
+
+    <div class="card" id="secBox" style="margin-top:14px;padding:16px">
+      <div class="vhead" style="margin-bottom:10px"><b>الأمان</b><span>PIN 6 أرقام + الأجهزة الموثوقة</span></div>
+      <div class="sec-grid">
+        <button class="btn" id="pinChangeBtn" type="button">تغيير الـPIN</button>
+        <button class="btn danger" id="devRevokeBtn" type="button">إلغاء الأجهزة الموثوقة</button>
+        <button class="btn" id="devReload" type="button">تحديث قائمة الأجهزة</button>
+      </div>
+      <div id="pinChangeForm" hidden>
+        <label for="pinCur">الـPIN الحالي</label>
+        <input id="pinCur" type="password" inputmode="numeric" maxlength="6" autocomplete="off" dir="ltr">
+        <label for="pinNew" style="margin-top:10px">الـPIN الجديد (6 أرقام)</label>
+        <input id="pinNew" type="password" inputmode="numeric" maxlength="6" autocomplete="off" dir="ltr">
+        <label for="pinNew2" style="margin-top:10px">تأكيد الـPIN الجديد</label>
+        <input id="pinNew2" type="password" inputmode="numeric" maxlength="6" autocomplete="off" dir="ltr">
+        <div style="display:flex;gap:8px;margin-top:12px">
+          <button class="btn primary" id="pinSave" type="button">حفظ الـPIN</button>
+          <button class="btn" id="pinCancel" type="button">إلغاء</button>
+        </div>
+        <div class="err" id="pinMsg"></div>
+      </div>
+      <div id="devList" class="sec-box"></div>
+    </div>
+
     <div class="card toolbar">
       <div class="grow"><input id="q" type="text" placeholder="ابحث بالاسم أو الكود…"></div>
       <select id="sort">
@@ -171,8 +221,12 @@ input[type=password],input[type=text],select{width:100%;border:1px solid var(--l
   var API = "https://reyaptrrovkkxjowlnws.supabase.co/functions/v1/admin";
   var $ = function(id){ return document.getElementById(id); };
   var KEY_STORE = "ssu-admin";
+  var DEV_KEY = "ssu-device";
+  var GATE_KEY = "ssu-gate";
   var token = "";
   var useSession = false;
+  var gateToken = "";
+  var deviceId = "";
   var state = { page: 1, pages: 1, q: "", sort: "created:desc" };
   var armed = null;
 
@@ -200,17 +254,198 @@ input[type=password],input[type=text],select{width:100%;border:1px solid var(--l
     $("logout").hidden = false;
   }
 
-  function api(path, opts){
-    opts = opts || {};
+  function authHeaders(){
     var h = { "x-admin-token": token };
     if (useSession && window.SimSimAuth && window.SimSimAuth.user()) {
       var sess = window.SimSimAuth.user();
       h["Authorization"] = "Bearer " + sess.access_token;
     }
-    opts.headers = Object.assign(h, opts.headers || {});
+    if (gateToken) { h["x-gate"] = gateToken; h["x-device"] = deviceId; }
+    return h;
+  }
+
+  function api(path, opts){
+    opts = opts || {};
+    opts.headers = Object.assign(authHeaders(), opts.headers || {});
     return fetch(API + path, opts).then(function(r){
-      return r.json().catch(function(){ return {}; }).then(function(j){ return { ok: r.ok, status: r.status, j: j }; });
+      return r.json().catch(function(){ return {}; }).then(function(j){
+        if (!r.ok && j && j.error === "gate_required") { gateToken = ""; showGate(""); }
+        return { ok: r.ok, status: r.status, j: j };
+      });
     });
+  }
+
+  /* ---------- device id + fingerprint ---------- */
+  function uuid4(){
+    try { if (window.crypto && crypto.randomUUID) return crypto.randomUUID(); } catch(e){}
+    var b = new Uint8Array(16);
+    try { crypto.getRandomValues(b); } catch(e){ for (var k=0;k<16;k++) b[k] = Math.floor(Math.random()*256); }
+    b[6] = (b[6] & 15) | 64; b[8] = (b[8] & 63) | 128;
+    var h = []; for (var i=0;i<16;i++) h.push((b[i]+256).toString(16).slice(1));
+    return h.slice(0,4).join("")+"-"+h.slice(4,6).join("")+"-"+h.slice(6,8).join("")+"-"+h.slice(8,10).join("")+"-"+h.slice(10,16).join("");
+  }
+  function getDevice(){
+    try {
+      var d = localStorage.getItem(DEV_KEY);
+      if (!d || !/^[0-9a-f-]{36}$/.test(d)) { d = uuid4(); localStorage.setItem(DEV_KEY, d); }
+      return d;
+    } catch(e){ return uuid4(); }
+  }
+  function fingerprint(){
+    var s = [navigator.userAgent, navigator.language, screen.width + "x" + screen.height,
+             screen.colorDepth, new Date().getTimezoneOffset(), navigator.hardwareConcurrency || 0,
+             navigator.platform || ""].join("|");
+    var h = 5381;
+    for (var i = 0; i < s.length; i++) h = ((h << 5) + h + s.charCodeAt(i)) >>> 0;
+    return h.toString(16) + "-" + s.length.toString(16);
+  }
+
+  /* ---------- PIN gate ---------- */
+  function gateErr(msg){
+    var e = $("gateErr");
+    if (msg) { e.textContent = msg; e.className = "err on"; } else { e.textContent = ""; e.className = "err"; }
+  }
+  function paintDots(){
+    var n = (($("pinIn").value || "").replace(/\D/g, "")).length;
+    var dots = $("pinDots").children;
+    for (var i = 0; i < dots.length; i++) dots[i].className = i < n ? "on" : "";
+  }
+  function showGate(msg){
+    $("loginBox").hidden = true;
+    $("dash").hidden = true;
+    $("gateBox").hidden = false;
+    $("logout").hidden = false;
+    $("gateSub").textContent = "اكتب الـPIN المكوّن من 6 أرقام.";
+    $("pinGo").textContent = "دخول";
+    $("pinIn").disabled = false;
+    $("pinGo").disabled = false;
+    gateErr(msg || "");
+    try { $("pinIn").focus(); } catch(e){}
+  }
+  function gateThenDash(){
+    deviceId = getDevice();
+    try { gateToken = sessionStorage.getItem(GATE_KEY) || ""; } catch(e){ gateToken = ""; }
+    if (gateToken) { enterDash(); return; }
+    showGate("");
+  }
+  function enterDash(){
+    $("gateBox").hidden = true;
+    showDash();
+    loadStats();
+    loadVisits();
+    loadVip();
+    load();
+    loadDevices();
+  }
+  var pendingTimer = null;
+  function pendingState(label){
+    $("gateSub").textContent = "الجهاز ده جديد (" + (label || "جهاز غير معروف") + "). اتبعت إشعار للمالك، ومحتاج موافقة قبل الدخول. الصفحة هتحدّث لوحدها لما يتوافق عليه.";
+    $("pinIn").disabled = true;
+    $("pinGo").disabled = true;
+    gateErr("");
+    if (pendingTimer) clearInterval(pendingTimer);
+    pendingTimer = setInterval(function(){
+      fetch(API + "?a=gate-status&device=" + encodeURIComponent(deviceId), { headers: authHeaders() })
+        .then(function(r){ return r.json().catch(function(){ return {}; }); })
+        .then(function(j){
+          if (j && j.trusted) {
+            clearInterval(pendingTimer); pendingTimer = null;
+            $("pinIn").disabled = false; $("pinGo").disabled = false;
+            showGate("تم تأكيد الجهاز. اكتب الـPIN تاني.");
+          }
+        }).catch(function(){});
+    }, 5000);
+  }
+  function submitPin(){
+    var v = ($("pinIn").value || "").replace(/\D/g, "");
+    if (v.length !== 6) { gateErr("اكتب 6 أرقام."); return; }
+    $("pinGo").disabled = true;
+    gateErr("");
+    fetch(API + "?a=gate", {
+      method: "POST",
+      headers: Object.assign(authHeaders(), { "Content-Type": "application/json" }),
+      body: JSON.stringify({ pin: v, device: deviceId, fp: fingerprint() })
+    }).then(function(r){ return r.json().catch(function(){ return {}; }).then(function(j){ return { ok: r.ok, status: r.status, j: j }; }); })
+      .then(function(res){
+        $("pinGo").disabled = false;
+        if (res.ok && res.j && res.j.gate) {
+          gateToken = res.j.gate;
+          try { sessionStorage.setItem(GATE_KEY, gateToken); } catch(e){}
+          $("pinIn").value = ""; paintDots();
+          enterDash();
+          return;
+        }
+        var e = (res.j && res.j.error) || "";
+        if (e === "device_pending") { pendingState(res.j.label); return; }
+        if (e === "locked") {
+          var left = "";
+          try { left = Math.max(1, Math.ceil((new Date(res.j.locked_until).getTime() - Date.now()) / 60000)) + " دقيقة"; } catch(x){}
+          gateErr("اتقفل بعد 5 محاولات غلط. جرّب تاني بعد " + left + ".");
+          return;
+        }
+        if (e === "bad_pin") { gateErr("الـPIN غلط. فاضل " + (res.j.remaining || 0) + " محاولة قبل القفل 15 دقيقة."); $("pinIn").value = ""; paintDots(); return; }
+        if (e === "rate_limited") { gateErr("محاولات كتير. استنى شوية."); return; }
+        gateErr("مشكلة في الاتصال. جرّب تاني.");
+      }).catch(function(){ $("pinGo").disabled = false; gateErr("مشكلة في الاتصال. جرّب تاني."); });
+  }
+
+  /* ---------- security card ---------- */
+  function loadDevices(){
+    if (!gateToken) return;
+    api("?a=devices-list").then(function(res){
+      if (!res.ok) return;
+      var box = $("devList");
+      var items = (res.j && res.j.items) || [];
+      if (!items.length) { box.innerHTML = '<div class="meta">مفيش أجهزة مسجلة.</div>'; return; }
+      box.innerHTML = "";
+      items.forEach(function(it){
+        var d = document.createElement("div");
+        d.className = "dev";
+        var when = it.lastSeen ? new Date(it.lastSeen).toLocaleString("ar-EG", { day:"2-digit", month:"2-digit", year:"2-digit", hour:"2-digit", minute:"2-digit" }) : "—";
+        d.innerHTML = '<div><b></b><div class="meta"></div></div>' +
+          (it.current ? '<span class="me">الجهاز ده</span>' : (it.trusted ? '' : '<span class="warn">بانتظار الموافقة</span>'));
+        d.querySelector("b").textContent = it.label || "جهاز";
+        d.querySelector(".meta").textContent = "آخر دخول: " + when + (it.ip ? " · IP: " + it.ip : "");
+        box.appendChild(d);
+      });
+    }).catch(function(){});
+  }
+  function showPinMsg(msg, bad){
+    var e = $("pinMsg");
+    if (msg) { e.textContent = msg; e.className = "err on"; } else { e.textContent = ""; e.className = "err"; }
+  }
+  function changePin(){
+    var cur = ($("pinCur").value || "").replace(/\D/g, "");
+    var nw = ($("pinNew").value || "").replace(/\D/g, "");
+    var nw2 = ($("pinNew2").value || "").replace(/\D/g, "");
+    if (cur.length !== 6 || nw.length !== 6) { showPinMsg("الـPIN لازم 6 أرقام."); return; }
+    if (nw !== nw2) { showPinMsg("تأكيد الـPIN مش مطابق."); return; }
+    if (nw === cur) { showPinMsg("الـPIN الجديد لازم يكون مختلف."); return; }
+    $("pinSave").disabled = true;
+    api("?a=pin-change", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ current: cur, new: nw }) })
+      .then(function(res){
+        $("pinSave").disabled = false;
+        if (res.ok) {
+          $("pinCur").value = ""; $("pinNew").value = ""; $("pinNew2").value = "";
+          $("pinChangeForm").hidden = true;
+          showPinMsg("");
+          loadDevices();
+          alert("تم تغيير الـPIN. الأجهزة التانية محتاجة الـPIN الجديد.");
+          return;
+        }
+        var e = (res.j && res.j.error) || "";
+        if (e === "bad_pin") showPinMsg("الـPIN الحالي غلط.");
+        else if (e === "locked") showPinMsg("الـPIN مقفول مؤقتًا. جرّب بعد شوية.");
+        else if (e === "bad_format") showPinMsg("الـPIN الجديد لازم 6 أرقام.");
+        else showPinMsg("مش مشكلة في الاتصال. جرّب تاني.");
+      }).catch(function(){ $("pinSave").disabled = false; showPinMsg("مشكلة في الاتصال. جرّب تاني."); });
+  }
+  function revokeDevices(){
+    if (!confirm("هيتشال كل جهاز موثوق غير الجهاز ده، وأي جهاز جديد هيحتاج موافقة تانية. تكمل؟")) return;
+    api("?a=devices-revoke", { method: "POST" }).then(function(res){
+      if (res.ok) { loadDevices(); alert("تم. اتشال " + (res.j.removed || 0) + " جهاز."); }
+      else alert("مقدرتش ألغي الأجهزة. جرّب تاني.");
+    }).catch(function(){ alert("مشكلة في الاتصال."); });
   }
 
   function loadStats(){
@@ -372,11 +607,7 @@ input[type=password],input[type=text],select{width:100%;border:1px solid var(--l
   function start(t){
     token = t;
     try { sessionStorage.setItem(KEY_STORE, t); } catch(e){}
-    showDash();
-    loadStats();
-    loadVisits();
-    loadVip();
-    load();
+    gateThenDash();
   }
 
   $("goLogin").addEventListener("click", function(){
@@ -387,7 +618,7 @@ input[type=password],input[type=text],select{width:100%;border:1px solid var(--l
       useSession = true;
       token = "";
       return api("?a=list&page=1").then(function(res){
-        if (res.ok) { start(""); $("ap").value = ""; }
+        if (res.ok || (res.j && res.j.error === "gate_required")) { start(""); $("ap").value = ""; }
         else if (res.status === 429) showLogin("محاولات كتير. استنى شوية.");
         else showLogin("الإيميل ده مش إيميل المالك.");
       });
@@ -403,7 +634,7 @@ input[type=password],input[type=text],select{width:100%;border:1px solid var(--l
     if (!v) return;
     token = v; useSession = false;
     api("?a=list&page=1").then(function(res){
-      if (res.ok) { start(v); $("tok").value = ""; }
+      if (res.ok || (res.j && res.j.error === "gate_required")) { start(v); $("tok").value = ""; }
       else if (res.status === 429) { showLogin("محاولات كتير. استنى شوية."); }
       else { showLogin("التوكن غلط. اتأكد واكتبه تاني."); }
     }).catch(function(){ showLogin("مشكلة في الاتصال."); });
@@ -412,10 +643,24 @@ input[type=password],input[type=text],select{width:100%;border:1px solid var(--l
 
   $("logout").addEventListener("click", function(){
     try { sessionStorage.removeItem(KEY_STORE); } catch(e){}
-    token = ""; useSession = false;
+    try { sessionStorage.removeItem(GATE_KEY); } catch(e){}
+    if (pendingTimer) { clearInterval(pendingTimer); pendingTimer = null; }
+    token = ""; useSession = false; gateToken = "";
     if (window.SimSimAuth) window.SimSimAuth.logout();
     showLogin("");
   });
+
+  $("pinIn").addEventListener("input", function(){
+    this.value = this.value.replace(/\D/g, "").slice(0, 6);
+    paintDots();
+    if (this.value.length === 6) submitPin();
+  });
+  $("pinGo").addEventListener("click", submitPin);
+  $("pinChangeBtn").addEventListener("click", function(){ $("pinChangeForm").hidden = !$("pinChangeForm").hidden; });
+  $("pinCancel").addEventListener("click", function(){ $("pinChangeForm").hidden = true; showPinMsg(""); });
+  $("pinSave").addEventListener("click", changePin);
+  $("devRevokeBtn").addEventListener("click", revokeDevices);
+  $("devReload").addEventListener("click", loadDevices);
 
   var tmr = null;
   $("q").addEventListener("input", function(){
