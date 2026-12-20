@@ -65,6 +65,19 @@ input[type=password],input[type=text],select{width:100%;border:1px solid var(--l
   .brand span.n{display:none}
   .toolbar select{min-width:0;flex:1}
 }
+  #vbox .vhead{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin-bottom:12px}
+  #vbox .vhead span{font-size:.78rem;color:#5c6b82}
+  .vgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px;margin-bottom:14px}
+  .vgrid div{background:#f6f9fb;border:1px solid #e6edf2;border-radius:12px;padding:10px 12px}
+  .vgrid b{display:block;font-size:1.15rem;direction:ltr}
+  .vgrid span{font-size:.76rem;color:#5c6b82}
+  .vchart{display:flex;align-items:flex-end;gap:6px;height:110px;padding:6px 2px 0;border-bottom:1px solid #e6edf2;margin-bottom:12px}
+  .vchart .bar{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:4px;height:100%}
+  .vchart .bar i{display:block;width:100%;background:linear-gradient(180deg,#0ea5a4,#0f766e);border-radius:5px 5px 0 0;min-height:2px}
+  .vchart .bar u{font-size:.62rem;color:#7b8a9d;text-decoration:none;direction:ltr}
+  .vtop{display:flex;flex-wrap:wrap;gap:8px}
+  .vtop span{font-size:.8rem;background:#f2f6f9;border:1px solid #e6edf2;border-radius:999px;padding:5px 10px;direction:ltr}
+  .vtop span b{color:#0f766e;margin-inline-start:6px}
 </style>
 </head>
 <body>
@@ -83,11 +96,19 @@ input[type=password],input[type=text],select{width:100%;border:1px solid var(--l
 <main class="wrap">
   <section class="card login" id="loginBox">
     <h1>دخول المالك</h1>
-    <p>اكتب توكن الإدارة. بيتخزن في التاب بس وبيتمسح لما تقفل الصفحة.</p>
-    <label for="tok">التوكن</label>
-    <input id="tok" type="password" autocomplete="current-password" spellcheck="false" placeholder="x-admin-token">
+    <p>دخول بإيميل المالك وكلمة السر. بيتخزن في التاب بس وبيتمسح لما تقفل الصفحة.</p>
+    <label for="ae">الإيميل</label>
+    <input id="ae" type="email" autocomplete="username" spellcheck="false" dir="ltr" placeholder="owner@example.com">
+    <label for="ap">كلمة السر</label>
+    <input id="ap" type="password" autocomplete="current-password" placeholder="••••••••">
     <button class="btn primary" id="goLogin" type="button">دخول</button>
     <div class="err" id="loginErr"></div>
+    <details id="tokBox" style="margin-top:14px">
+      <summary style="cursor:pointer;font-size:.86rem;color:#5c6b82">دخول بالتوكن (طريقة بديلة)</summary>
+      <label for="tok" style="margin-top:10px">التوكن</label>
+      <input id="tok" type="password" autocomplete="off" spellcheck="false" placeholder="x-admin-token">
+      <button class="btn" id="goToken" type="button">دخول بالتوكن</button>
+    </details>
   </section>
 
   <section id="dash" hidden>
@@ -95,6 +116,19 @@ input[type=password],input[type=text],select{width:100%;border:1px solid var(--l
       <div class="card stat"><b id="stImages">—</b><span>صورة محفوظة</span></div>
       <div class="card stat"><b id="stBytes">—</b><span>مساحة مستخدمة</span></div>
       <div class="card stat"><b id="st24">—</b><span>رفع آخر 24 ساعة</span></div>
+    </div>
+
+    <div class="card" id="vbox" style="margin-top:14px">
+      <div class="vhead"><b>الزيارات</b><span>آخر ١٤ يوم · من غير أي تتبع خارجي</span></div>
+      <div class="vgrid">
+        <div><b id="vToday">—</b><span>زيارة النهاردة</span></div>
+        <div><b id="vVisitors">—</b><span>زوار النهاردة</span></div>
+        <div><b id="vWeek">—</b><span>زيارات ٧ أيام</span></div>
+        <div><b id="vMonth">—</b><span>زيارات ٣٠ يوم</span></div>
+        <div><b id="vAccounts">—</b><span>حسابات مسجلة</span></div>
+      </div>
+      <div class="vchart" id="vChart"></div>
+      <div class="vtop" id="vTop"></div>
     </div>
 
     <div class="card toolbar">
@@ -118,6 +152,7 @@ input[type=password],input[type=text],select{width:100%;border:1px solid var(--l
   </section>
 </main>
 
+<script src="/img/auth.js"></script>
 <script>
 (function(){
   "use strict";
@@ -125,6 +160,7 @@ input[type=password],input[type=text],select{width:100%;border:1px solid var(--l
   var $ = function(id){ return document.getElementById(id); };
   var KEY_STORE = "ssu-admin";
   var token = "";
+  var useSession = false;
   var state = { page: 1, pages: 1, q: "", sort: "created:desc" };
   var armed = null;
 
@@ -154,7 +190,12 @@ input[type=password],input[type=text],select{width:100%;border:1px solid var(--l
 
   function api(path, opts){
     opts = opts || {};
-    opts.headers = Object.assign({ "x-admin-token": token }, opts.headers || {});
+    var h = { "x-admin-token": token };
+    if (useSession && window.SimSimAuth && window.SimSimAuth.user()) {
+      var sess = window.SimSimAuth.user();
+      h["Authorization"] = "Bearer " + sess.access_token;
+    }
+    opts.headers = Object.assign(h, opts.headers || {});
     return fetch(API + path, opts).then(function(r){
       return r.json().catch(function(){ return {}; }).then(function(j){ return { ok: r.ok, status: r.status, j: j }; });
     });
@@ -167,6 +208,41 @@ input[type=password],input[type=text],select{width:100%;border:1px solid var(--l
       $("stBytes").textContent = human(Number(res.j.bytes || 0));
       $("stBytes").dir = "ltr";
       $("st24").textContent = Number(res.j.last24h || 0).toLocaleString("ar-EG");
+    }).catch(function(){});
+  }
+
+  function loadVisits(){
+    api("?a=vstats").then(function(res){
+      if (!res.ok) return;
+      var j = res.j || {};
+      var n = function(v){ return Number(v || 0).toLocaleString("ar-EG"); };
+      $("vToday").textContent = n(j.today);
+      $("vVisitors").textContent = n(j.visitorsToday);
+      $("vWeek").textContent = n(j.week);
+      $("vMonth").textContent = n(j.month);
+      $("vAccounts").textContent = n(j.accounts);
+      var daily = j.daily || [];
+      var max = 1;
+      daily.forEach(function(d){ if (Number(d.n) > max) max = Number(d.n); });
+      var chart = $("vChart");
+      chart.innerHTML = "";
+      daily.forEach(function(d){
+        var bar = document.createElement("div");
+        bar.className = "bar";
+        var pct = Math.max(3, Math.round(Number(d.n || 0) / max * 100));
+        bar.innerHTML = '<i style="height:' + pct + '%" title="' + d.n + '"></i><u>' + String(d.day).slice(8, 10) + '</u>';
+        chart.appendChild(bar);
+      });
+      var top = $("vTop");
+      top.innerHTML = "";
+      (j.topPages || []).forEach(function(p){
+        var sp = document.createElement("span");
+        sp.textContent = p.path;
+        var b = document.createElement("b");
+        b.textContent = Number(p.n || 0).toLocaleString("ar-EG");
+        sp.appendChild(b);
+        top.appendChild(sp);
+      });
     }).catch(function(){});
   }
 
@@ -279,24 +355,46 @@ input[type=password],input[type=text],select{width:100%;border:1px solid var(--l
     try { sessionStorage.setItem(KEY_STORE, t); } catch(e){}
     showDash();
     loadStats();
+    loadVisits();
     load();
   }
 
   $("goLogin").addEventListener("click", function(){
+    var em = $("ae").value.trim(), pw = $("ap").value;
+    if (!em || !pw) { showLogin("اكتب الإيميل وكلمة السر."); return; }
+    $("goLogin").disabled = true;
+    window.SimSimAuth.login(em, pw).then(function(){
+      useSession = true;
+      token = "";
+      return api("?a=list&page=1").then(function(res){
+        if (res.ok) { start(""); $("ap").value = ""; }
+        else if (res.status === 429) showLogin("محاولات كتير. استنى شوية.");
+        else showLogin("الإيميل ده مش إيميل المالك.");
+      });
+    }).catch(function(err){
+      var m = String(err && err.message || "");
+      showLogin(/invalid|credentials/i.test(m) ? "الإيميل أو كلمة السر غلط." : "مشكلة في الاتصال.");
+    }).then(function(){ $("goLogin").disabled = false; });
+  });
+  $("ap").addEventListener("keydown", function(e){ if (e.key === "Enter") $("goLogin").click(); });
+
+  $("goToken").addEventListener("click", function(){
     var v = $("tok").value.trim();
     if (!v) return;
-    token = v;
+    token = v; useSession = false;
     api("?a=list&page=1").then(function(res){
       if (res.ok) { start(v); $("tok").value = ""; }
       else if (res.status === 429) { showLogin("محاولات كتير. استنى شوية."); }
       else { showLogin("التوكن غلط. اتأكد واكتبه تاني."); }
     }).catch(function(){ showLogin("مشكلة في الاتصال."); });
   });
-  $("tok").addEventListener("keydown", function(e){ if (e.key === "Enter") $("goLogin").click(); });
+  $("tok").addEventListener("keydown", function(e){ if (e.key === "Enter") $("goToken").click(); });
 
   $("logout").addEventListener("click", function(){
     try { sessionStorage.removeItem(KEY_STORE); } catch(e){}
-    token = ""; showLogin("");
+    token = ""; useSession = false;
+    if (window.SimSimAuth) window.SimSimAuth.logout();
+    showLogin("");
   });
 
   var tmr = null;
@@ -305,13 +403,22 @@ input[type=password],input[type=text],select{width:100%;border:1px solid var(--l
     tmr = setTimeout(function(){ state.q = $("q").value.trim(); state.page = 1; load(); }, 350);
   });
   $("sort").addEventListener("change", function(){ state.sort = $("sort").value; state.page = 1; load(); });
-  $("reload").addEventListener("click", function(){ loadStats(); load(); });
+  $("reload").addEventListener("click", function(){ loadStats(); loadVisits(); load(); });
   $("prev").addEventListener("click", function(){ if (state.page > 1) { state.page--; load(); } });
   $("next").addEventListener("click", function(){ if (state.page < state.pages) { state.page++; load(); } });
 
+  // already signed in as the owner? use that session
+  if (window.SimSimAuth && window.SimSimAuth.user()) {
+    useSession = true; token = "";
+    api("?a=list&page=1").then(function(res){
+      if (res.ok) start("");
+      else { useSession = false; showLogin(""); }
+    }).catch(function(){ useSession = false; showLogin(""); });
+  }
+
   var saved = "";
   try { saved = sessionStorage.getItem(KEY_STORE) || ""; } catch(e){}
-  if (saved) {
+  if (saved && !useSession) {
     token = saved;
     api("?a=list&page=1").then(function(res){
       if (res.ok) start(saved); else showLogin("");
