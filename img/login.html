@@ -1,0 +1,255 @@
+<!doctype html>
+<html lang="ar" dir="rtl" data-lang="ar">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SimSim Upload — الحساب</title>
+<meta name="description" content="سجّل حساب مجاني في SimSim Upload: حدود رفع أعلى، مساحة أكبر، وصفحة فيها كل صورك.">
+<meta name="theme-color" content="#0f766e">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%230f766e'/%3E%3Cpath d='M16 8v11m0 0l-4.5-4.5M16 19l4.5-4.5M9 23h14' stroke='%23fff' stroke-width='2.4' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<style>
+*{box-sizing:border-box}
+:root{--ink:#0d1526;--mut:#5c6b82;--line:#e3e8ef;--bg:#f6f8fb;--brand:#0f766e;--brand2:#0ea5a4}
+html,body{margin:0;padding:0}
+body{background:linear-gradient(180deg,#f7fbfb 0%,var(--bg) 40%);color:var(--ink);font:16px/1.7 system-ui,-apple-system,"Segoe UI",Roboto,"Noto Kufi Arabic","Helvetica Neue",Arial,sans-serif;-webkit-text-size-adjust:100%;min-height:100vh}
+html[data-lang="ar"] .t-en{display:none!important}
+html[data-lang="en"] .t-ar{display:none!important}
+a{color:var(--brand);text-decoration:none}
+a:hover{text-decoration:underline}
+.wrap{max-width:1000px;margin:0 auto;padding:0 16px}
+header.top{background:rgba(255,255,255,.94);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:20;backdrop-filter:blur(10px)}
+.top-in{display:flex;align-items:center;gap:12px;height:62px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:800;color:var(--ink)}
+.brand:hover{text-decoration:none}
+.brand svg{width:32px;height:32px}
+nav.links{margin-inline-start:auto;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+nav.links a{color:var(--mut);font-size:.9rem;padding:7px 10px;border-radius:10px}
+nav.links a:hover{background:#eef3f6;color:var(--ink);text-decoration:none}
+.lang{border:1px solid var(--line);background:#fff;color:var(--ink);border-radius:999px;padding:6px 12px;font:600 .82rem/1 inherit;cursor:pointer}
+main{padding:34px 0 50px;display:flex;justify-content:center}
+.card{width:100%;max-width:440px;background:#fff;border:1px solid var(--line);border-radius:20px;padding:24px;box-shadow:0 12px 30px -18px rgba(13,21,38,.25)}
+h1{font-size:1.3rem;margin:0 0 4px}
+.sub{color:var(--mut);font-size:.9rem;margin:0 0 18px}
+.tabs{display:flex;gap:6px;background:#f1f5f7;border-radius:12px;padding:4px;margin-bottom:18px}
+.tabs button{flex:1;border:0;background:transparent;color:var(--mut);font:600 .86rem/1 inherit;padding:10px 6px;border-radius:9px;cursor:pointer}
+.tabs button.on{background:#fff;color:var(--ink);box-shadow:0 1px 3px rgba(16,24,40,.12)}
+label{display:block;font-size:.85rem;font-weight:600;margin:0 0 6px}
+input[type=email],input[type=password]{width:100%;border:1px solid var(--line);border-radius:12px;padding:12px 14px;font:inherit;font-size:.95rem;background:#fff;color:var(--ink);direction:ltr;text-align:left}
+input:focus{outline:2px solid #b9e3df;border-color:#8fd3cd}
+.field{margin-bottom:14px}
+.btn{width:100%;border:0;border-radius:12px;padding:13px;font:700 .95rem/1 inherit;color:#fff;background:linear-gradient(135deg,var(--brand),var(--brand2));cursor:pointer;margin-top:4px}
+.btn[disabled]{opacity:.6;cursor:progress}
+.msg{display:none;border-radius:12px;padding:11px 13px;font-size:.87rem;margin:0 0 14px}
+.msg.err{display:block;background:#fef2f2;border:1px solid #fbd5d5;color:#a21c1c}
+.msg.ok{display:block;background:#f0fdf9;border:1px solid #c9efe6;color:#0b6b60}
+.note{font-size:.82rem;color:var(--mut);margin-top:14px;text-align:center}
+.perks{list-style:none;padding:0;margin:16px 0 0;border-top:1px dashed var(--line);padding-top:14px}
+.perks li{font-size:.85rem;color:#2b4a47;display:flex;gap:8px;align-items:flex-start;margin:0 0 6px}
+.perks b{color:var(--brand)}
+footer{margin-top:10px;text-align:center;font-size:.8rem;color:var(--mut)}
+@media(max-width:520px){.top-in{height:56px}.brand{font-size:.92rem}nav.links a{padding:6px}main{padding:18px 0 40px}.card{padding:18px}}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="wrap top-in">
+    <a class="brand" href="/img/"><svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="9" fill="#0f766e"/><path d="M16 8v11m0 0l-4.5-4.5M16 19l4.5-4.5M9 23h14" stroke="#fff" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg><span>SimSim Upload</span></a>
+    <nav class="links">
+      <a href="/img/"><span class="t-ar">رفع صور</span><span class="t-en">Upload</span></a>
+      <a href="/img/my.html"><span class="t-ar">صوري</span><span class="t-en">My images</span></a>
+      <button class="lang" id="langBtn" type="button">EN</button>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+  <div class="card">
+    <h1 id="title"><span class="t-ar">حسابك في SimSim Upload</span><span class="t-en">Your SimSim Upload account</span></h1>
+    <p class="sub" id="subtitle"><span class="t-ar">حساب مجاني: حدود رفع أعلى ومساحة أكبر، وكل صورك في صفحة واحدة.</span><span class="t-en">Free account: higher upload limits, more space, all your images on one page.</span></p>
+
+    <div class="tabs" id="tabs">
+      <button type="button" data-tab="login" class="on"><span class="t-ar">دخول</span><span class="t-en">Sign in</span></button>
+      <button type="button" data-tab="signup"><span class="t-ar">حساب جديد</span><span class="t-en">Sign up</span></button>
+      <button type="button" data-tab="reset"><span class="t-ar">نسيت كلمة السر</span><span class="t-en">Reset</span></button>
+    </div>
+
+    <div class="msg" id="msg"></div>
+
+    <form id="fLogin">
+      <div class="field"><label for="le"><span class="t-ar">الإيميل</span><span class="t-en">Email</span></label><input id="le" type="email" autocomplete="email" required placeholder="you@example.com"></div>
+      <div class="field"><label for="lp"><span class="t-ar">كلمة السر</span><span class="t-en">Password</span></label><input id="lp" type="password" autocomplete="current-password" required minlength="6" placeholder="••••••••"></div>
+      <button class="btn" type="submit"><span class="t-ar">دخول</span><span class="t-en">Sign in</span></button>
+    </form>
+
+    <form id="fSignup" style="display:none">
+      <div class="field"><label for="se"><span class="t-ar">الإيميل</span><span class="t-en">Email</span></label><input id="se" type="email" autocomplete="email" required placeholder="you@example.com"></div>
+      <div class="field"><label for="sp"><span class="t-ar">كلمة السر (٦ حروف على الأقل)</span><span class="t-en">Password (6+ characters)</span></label><input id="sp" type="password" autocomplete="new-password" required minlength="6" placeholder="••••••••"></div>
+      <button class="btn" type="submit"><span class="t-ar">إنشاء الحساب</span><span class="t-en">Create account</span></button>
+    </form>
+
+    <form id="fReset" style="display:none">
+      <div class="field"><label for="re"><span class="t-ar">الإيميل</span><span class="t-en">Email</span></label><input id="re" type="email" autocomplete="email" required placeholder="you@example.com"></div>
+      <button class="btn" type="submit"><span class="t-ar">ابعتلي لينك الاستعادة</span><span class="t-en">Send reset link</span></button>
+    </form>
+
+    <form id="fNewPass" style="display:none">
+      <div class="field"><label for="np"><span class="t-ar">كلمة السر الجديدة</span><span class="t-en">New password</span></label><input id="np" type="password" autocomplete="new-password" required minlength="6" placeholder="••••••••"></div>
+      <button class="btn" type="submit"><span class="t-ar">احفظ كلمة السر</span><span class="t-en">Save password</span></button>
+    </form>
+
+    <ul class="perks" id="perks">
+      <li><span>✓</span><span><span class="t-ar"><b>٥٠٠ رفع في الساعة</b> و٣٠٠٠ في اليوم (بدل ١٠٠ و٥٠٠ للزائر)</span><span class="t-en"><b>500 uploads/hour</b> and 3,000/day (vs 100 and 500 for guests)</span></span></li>
+      <li><span>✓</span><span><span class="t-ar">صور لحد <b>٢٥ ميجا</b> بدل ١٠</span><span class="t-en">Images up to <b>25 MB</b> instead of 10</span></span></li>
+      <li><span>✓</span><span><span class="t-ar">صفحة «صوري» فيها كل صورك مع الحذف والكود المخصص</span><span class="t-en">A “My images” page with everything you uploaded, delete and custom codes</span></span></li>
+    </ul>
+  </div>
+</main>
+
+<footer class="wrap">
+  <p><a href="/img/terms.html"><span class="t-ar">الشروط</span><span class="t-en">Terms</span></a> · <a href="/img/privacy.html"><span class="t-ar">الخصوصية</span><span class="t-en">Privacy</span></a> · <a href="/img/contact.html"><span class="t-ar">تواصل</span><span class="t-en">Contact</span></a></p>
+</footer>
+
+<script src="/img/auth.js"></script>
+<script>
+(function(){
+  var lang = "ar";
+  try { lang = localStorage.getItem("simsim_lang") || "ar"; } catch(e){}
+  var H = document.documentElement;
+  function applyLang(){
+    H.setAttribute("data-lang", lang);
+    H.setAttribute("lang", lang);
+    H.setAttribute("dir", lang === "ar" ? "rtl" : "ltr");
+    document.getElementById("langBtn").textContent = lang === "ar" ? "EN" : "ع";
+  }
+  document.getElementById("langBtn").addEventListener("click", function(){
+    lang = lang === "ar" ? "en" : "ar";
+    try { localStorage.setItem("simsim_lang", lang); } catch(e){}
+    applyLang();
+  });
+  applyLang();
+
+  var msg = document.getElementById("msg");
+  function say(text, ok){
+    msg.className = "msg " + (ok ? "ok" : "err");
+    msg.textContent = text;
+  }
+  function clearMsg(){ msg.className = "msg"; msg.textContent = ""; }
+  var T = {
+    ar: {
+      bad: "الإيميل أو كلمة السر غلط.",
+      net: "مشكلة في الاتصال، جرّب تاني.",
+      exists: "الإيميل ده متسجل قبل كده. جرّب تدخل أو تستعيد كلمة السر.",
+      weak: "كلمة السر قصيرة — ٦ حروف على الأقل.",
+      sent: "لو الإيميل ده متسجل عندنا، هيوصلك لينك لاستعادة كلمة السر. شوف صندوق الوارد (أو الرسائل غير المرغوبة).",
+      saved: "اتغيرت كلمة السر. جاري التحويل…",
+      welcome: "تم إنشاء الحساب. جاري التحويل…",
+      loginOk: "دخلت بنجاح. جاري التحويل…",
+      newPass: "اكتب كلمة السر الجديدة.",
+      fail: "حصلت مشكلة، جرّب تاني."
+    },
+    en: {
+      bad: "Wrong email or password.",
+      net: "Connection problem, try again.",
+      exists: "That email is already registered. Try signing in or resetting your password.",
+      weak: "Password too short — 6 characters minimum.",
+      sent: "If that email is registered, a reset link is on its way. Check your inbox (and spam).",
+      saved: "Password updated. Redirecting…",
+      welcome: "Account created. Redirecting…",
+      loginOk: "Signed in. Redirecting…",
+      newPass: "Choose a new password.",
+      fail: "Something went wrong, try again."
+    }
+  };
+  function t(k){ return (T[lang] || T.ar)[k]; }
+  function friendly(err){
+    var m = String(err && err.message || "");
+    if (/invalid_credentials|invalid login/i.test(m)) return t("bad");
+    if (/already registered|already been registered|user_already_exists/i.test(m)) return t("exists");
+    if (/password.*(short|length)|weak_password/i.test(m)) return t("weak");
+    if (/network|failed to fetch|http_0/i.test(m)) return t("net");
+    return m || t("fail");
+  }
+  function next(){
+    var p = new URLSearchParams(location.search);
+    var n = p.get("next") || "/img/my.html";
+    if (n.charAt(0) !== "/") n = "/img/my.html";
+    return n;
+  }
+  function go(){ location.replace(next()); }
+
+  var forms = { login: document.getElementById("fLogin"), signup: document.getElementById("fSignup"), reset: document.getElementById("fReset") };
+  var tabs = document.querySelectorAll("#tabs button");
+  function show(tab){
+    Object.keys(forms).forEach(function(k){ forms[k].style.display = k === tab ? "" : "none"; });
+    tabs.forEach(function(b){ b.classList.toggle("on", b.getAttribute("data-tab") === tab); });
+    clearMsg();
+  }
+  tabs.forEach(function(b){ b.addEventListener("click", function(){ show(b.getAttribute("data-tab")); }); });
+
+  // password recovery landing: #access_token=...&type=recovery
+  var hs = window.SimSimAuth.hashSession();
+  if (hs && hs.access_token) {
+    document.getElementById("tabs").style.display = "none";
+    forms.login.style.display = "none";
+    forms.signup.style.display = "none";
+    forms.reset.style.display = "none";
+    document.getElementById("fNewPass").style.display = "";
+    document.getElementById("perks").style.display = "none";
+    document.getElementById("title").innerHTML = '<span class="t-ar">كلمة سر جديدة</span><span class="t-en">New password</span>';
+    document.getElementById("subtitle").innerHTML = '<span class="t-ar">اختار كلمة سر جديدة لحسابك.</span><span class="t-en">Choose a new password for your account.</span>';
+    applyLang();
+    document.getElementById("fNewPass").addEventListener("submit", function(e){
+      e.preventDefault();
+      var v = document.getElementById("np").value;
+      if (v.length < 6) return say(t("weak"));
+      window.SimSimAuth.setPassword(hs.access_token, v).then(function(res){
+        if (!res.ok) return say(friendly({ message: (res.j && (res.j.msg || res.j.error_description)) || "" }));
+        say(t("saved"), true);
+        setTimeout(go, 700);
+      });
+    });
+  }
+
+  forms.login.addEventListener("submit", function(e){
+    e.preventDefault();
+    var b = forms.login.querySelector("button"); b.disabled = true; clearMsg();
+    window.SimSimAuth.login(document.getElementById("le").value.trim(), document.getElementById("lp").value)
+      .then(function(){ say(t("loginOk"), true); setTimeout(go, 500); })
+      .catch(function(err){ say(friendly(err)); })
+      .then(function(){ b.disabled = false; });
+  });
+
+  forms.signup.addEventListener("submit", function(e){
+    e.preventDefault();
+    var b = forms.signup.querySelector("button"); b.disabled = true; clearMsg();
+    window.SimSimAuth.signup(document.getElementById("se").value.trim(), document.getElementById("sp").value)
+      .then(function(r){
+        if (r.session) { say(t("welcome"), true); setTimeout(go, 600); }
+        else { show("login"); say(t("sent"), true); }
+      })
+      .catch(function(err){ say(friendly(err)); })
+      .then(function(){ b.disabled = false; });
+  });
+
+  forms.reset.addEventListener("submit", function(e){
+    e.preventDefault();
+    var b = forms.reset.querySelector("button"); b.disabled = true; clearMsg();
+    window.SimSimAuth.recover(document.getElementById("re").value.trim(), location.origin + "/img/login.html")
+      .then(function(){ say(t("sent"), true); })
+      .catch(function(err){ say(friendly(err)); })
+      .then(function(){ b.disabled = false; });
+  });
+
+  // already signed in? offer the gallery
+  if (!hs && window.SimSimAuth.user()) {
+    say((lang === "ar" ? "أنت داخل بالفعل. " : "You're already signed in. ") , true);
+    var a = document.createElement("a");
+    a.href = "/img/my.html";
+    a.textContent = lang === "ar" ? "روح لصوري ←" : "Go to my images →";
+    msg.appendChild(document.createTextNode(" "));
+    msg.appendChild(a);
+  }
+})();
+</script>
+</body>
+</html>
