@@ -55,6 +55,10 @@ h1{font-size:1.2rem;margin:14px 0 4px}
 .exp{display:flex;align-items:center;gap:10px;background:#fff;border:1px solid var(--line);border-radius:14px;padding:10px 12px;margin-top:12px}
 .exp label{font-size:.86rem;font-weight:700}
 .exp select{flex:1;border:1px solid var(--line);border-radius:10px;padding:10px 12px;font:inherit;font-size:.9rem;background:#fff;color:var(--ink)}
+.gate-card{background:#fff;border:1px solid var(--line);border-radius:18px;padding:16px;display:flex;flex-direction:column;gap:8px}
+.gate-card b{font-size:.95rem}
+.gate-card input{border:1px solid var(--line);border-radius:11px;padding:11px 12px;font:inherit;font-size:.92rem}
+.gate-card button{border:0;border-radius:11px;padding:12px;font:800 .92rem/1 inherit;color:#fff;background:linear-gradient(135deg,var(--brand),var(--brand2));cursor:pointer}
 #msg{display:none;border-radius:12px;padding:10px 12px;font-size:.86rem;margin:12px 0 0}
 #msg.on{display:block;background:#fef2f2;border:1px solid #fbd5d5;color:#a21c1c}
 footer{margin:22px 0 30px;text-align:center;font-size:.76rem;color:var(--mut)}
@@ -72,6 +76,17 @@ footer{margin:22px 0 30px;text-align:center;font-size:.76rem;color:var(--mut)}
 
   <h1><span class="t-ar">رفع سريع — من غير حدود</span><span class="t-en">Fast upload — no limits</span></h1>
   <p class="sub"><span class="t-ar">من غير حد للعدد، ومن غير انتهاء صلاحية. الصور بتفضل شغالة طول ما الموقع شغال.</span><span class="t-en">No count limits and no expiry. Images stay online as long as the site runs.</span></p>
+
+  <div id="gate" hidden>
+    <div class="gate-card">
+      <b>سجّل دخول المالك الأول</b>
+      <p class="note" style="margin:4px 0 12px">الرفع من غير حدود للمالك بس — اللينك لوحده مش كفاية.</p>
+      <input id="gEmail" type="email" dir="ltr" placeholder="owner@example.com" autocomplete="username">
+      <input id="gPass" type="password" placeholder="كلمة السر" autocomplete="current-password">
+      <button id="gGo" type="button">دخول</button>
+      <div id="gMsg" class="note" style="color:#a21c1c;margin-top:8px"></div>
+    </div>
+  </div>
 
   <div id="drop" tabindex="0" role="button">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4m0 0L7.5 8.5M12 4l4.5 4.5"/><path d="M4 15v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/></svg>
@@ -97,6 +112,7 @@ footer{margin:22px 0 30px;text-align:center;font-size:.76rem;color:var(--mut)}
   <footer>SimSim Upload · VIP</footer>
 </div>
 
+<script src="/img/auth.js"></script>
 <script>
 (function(){
   "use strict";
@@ -118,6 +134,31 @@ footer{margin:22px 0 30px;text-align:center;font-size:.76rem;color:var(--mut)}
 
   var items = [];
   var drop = $("drop"), file = $("file"), list = $("list"), go = $("go");
+
+  // the VIP link only works for the owner session
+  var AUTH = window.SimSimAuth || null;
+  function showGate(msg){
+    $("gate").hidden = false;
+    drop.style.display = "none";
+    var g = $("gMsg"); if (g) g.textContent = msg || "";
+  }
+  function showUploader(){
+    $("gate").hidden = true;
+    drop.style.display = "";
+  }
+  if (AUTH && AUTH.user()) showUploader(); else showGate("");
+  if ($("gGo")) $("gGo").addEventListener("click", function(){
+    var em = $("gEmail").value.trim(), pw = $("gPass").value;
+    if (!em || !pw) { showGate("اكتب الإيميل وكلمة السر."); return; }
+    $("gGo").disabled = true;
+    AUTH.login(em, pw).then(function(){
+      $("gPass").value = "";
+      showUploader();
+    }).catch(function(err){
+      var m = String(err && err.message || "");
+      showGate(/invalid|credentials/i.test(m) ? "الإيميل أو كلمة السر غلط." : "مشكلة في الاتصال.");
+    }).then(function(){ $("gGo").disabled = false; });
+  });
 
   function human(b){ if(b<1024) return b+" B"; if(b<1048576) return (b/1024).toFixed(0)+" KB"; return (b/1048576).toFixed(1)+" MB"; }
   function esc(s){ return String(s==null?"":s).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]}); }
@@ -187,6 +228,8 @@ footer{margin:22px 0 30px;text-align:center;font-size:.76rem;color:var(--mut)}
       xhr.open("POST", API + "?a=upload");
       xhr.setRequestHeader("apikey", KEY);
       xhr.setRequestHeader("x-vip-key", key);
+      var tok = (AUTH && AUTH.user()) ? AUTH.user().access_token : "";
+      if (tok) xhr.setRequestHeader("Authorization", "Bearer " + tok);
       xhr.upload.onprogress = function(e){
         if (!e.lengthComputable) return;
         it.progress = Math.max(1, Math.round(e.loaded / e.total * 98));
