@@ -1,0 +1,571 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" data-lang="ar">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0f766e">
+<title>SimSim Upload — رفع صور ولينكات جاهزة</title>
+<meta name="description" content="ارفع صورك في ثانية: سحب وإفلات، لصق من الكليبورد، لينك مباشر وصفحة صورة، ومدة بقاء تختارها. مجاني.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%230f766e'/%3E%3Cpath d='M16 8v11m0 0l-4.5-4.5M16 19l4.5-4.5M9 23h14' stroke='white' stroke-width='2.4' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<style>
+*{box-sizing:border-box}
+:root{
+  --ink:#0d1526;--mut:#5c6b82;--line:#e3e8ef;--bg:#f6f8fb;--card:#ffffff;
+  --brand:#0f766e;--brand2:#0ea5a4;--brandd:#0b5c56;--ok:#0f766e;--err:#b42318;--warn:#8a5a00;
+  --r:18px;--shadow:0 1px 2px rgba(16,24,40,.04),0 8px 24px -12px rgba(16,24,40,.14);
+}
+html,body{margin:0;padding:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.7 system-ui,-apple-system,"Segoe UI",Roboto,"Noto Kufi Arabic","Helvetica Neue",Arial,sans-serif;-webkit-text-size-adjust:100%}
+html[data-lang="ar"] .t-en{display:none!important}
+html[data-lang="en"] .t-ar{display:none!important}
+a{color:var(--brand);text-decoration:none}
+a:hover{text-decoration:underline}
+.wrap{max-width:1000px;margin:0 auto;padding:0 16px}
+header.top{position:sticky;top:0;z-index:30;background:rgba(255,255,255,.86);backdrop-filter:saturate(1.4) blur(10px);border-bottom:1px solid var(--line)}
+.top-in{display:flex;align-items:center;gap:14px;height:62px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:800;color:var(--ink);letter-spacing:.2px}
+.brand:hover{text-decoration:none}
+.brand svg{width:32px;height:32px;flex:0 0 auto}
+.brand small{display:block;font-weight:600;font-size:.68rem;color:var(--mut);letter-spacing:0}
+nav.links{margin-inline-start:auto;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+nav.links a{color:var(--mut);font-size:.9rem;padding:7px 10px;border-radius:10px}
+nav.links a:hover{background:#eef3f6;color:var(--ink);text-decoration:none}
+.lang{border:1px solid var(--line);background:#fff;color:var(--ink);border-radius:999px;padding:6px 12px;font:600 .82rem/1 inherit;cursor:pointer}
+.lang:hover{border-color:#c9d5e1}
+main{padding:26px 0 10px}
+.hero{text-align:center;padding:14px 0 6px;position:relative}
+.hero h1{font-size:clamp(1.6rem,4.6vw,2.5rem);line-height:1.25;margin:0 0 10px;letter-spacing:-.3px}
+.hero h1 .g{background:linear-gradient(120deg,var(--brand),var(--brand2));-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero p{max-width:640px;margin:0 auto;color:var(--mut);font-size:1rem}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow)}
+.uploader{max-width:680px;margin:22px auto 0;padding:16px}
+#drop{border:2px dashed #c6d3e0;border-radius:14px;padding:26px 16px;text-align:center;color:var(--mut);cursor:pointer;transition:border-color .15s,background .15s;background:#fbfdff}
+#drop:hover,#drop.on{border-color:var(--brand2);background:#f0fbfa}
+#drop .ic{width:46px;height:46px;margin:0 auto 8px;display:block;color:var(--brand)}
+#drop b{display:block;color:var(--ink);font-size:1.02rem;margin-bottom:3px}
+#drop small{font-size:.84rem}
+#drop .paste{margin-top:10px;display:inline-block;background:#eef6f5;color:var(--brandd);border-radius:999px;padding:5px 12px;font-size:.8rem;font-weight:700}
+#file{display:none}
+.queue{list-style:none;margin:12px 0 0;padding:0;display:flex;flex-direction:column;gap:8px}
+.q{display:flex;gap:10px;align-items:center;border:1px solid var(--line);border-radius:12px;padding:8px;background:#fff}
+.q img{width:52px;height:52px;object-fit:cover;border-radius:9px;background:#eef1f5;flex:0 0 auto}
+.q .m{min-width:0;flex:1}
+.q .nm{font-size:.86rem;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;direction:ltr;text-align:start}
+.q .sz{font-size:.76rem;color:var(--mut)}
+.bar{height:6px;background:#eef1f5;border-radius:99px;overflow:hidden;margin-top:6px}
+.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--brand),var(--brand2));transition:width .2s}
+.q .pc{font-size:.76rem;font-weight:700;color:var(--brandd);min-width:38px;text-align:center}
+.q .x{border:0;background:#f2f5f8;color:var(--mut);width:28px;height:28px;border-radius:9px;cursor:pointer;font-size:1rem;line-height:1}
+.q .x:hover{background:#e8edf2;color:var(--err)}
+.q.done .bar i{background:var(--ok)}
+.q.err{border-color:#f3c9c5;background:#fff8f7}
+.q.err .pc{color:var(--err)}
+.controls{display:flex;gap:10px;margin-top:14px;flex-wrap:wrap;align-items:center}
+.sel{flex:1 1 190px;position:relative}
+.sel select{width:100%;appearance:none;border:1px solid var(--line);border-radius:12px;padding:13px 14px;font:inherit;font-size:.95rem;background:#fff;color:var(--ink);cursor:pointer}
+.sel:after{content:"";position:absolute;inset-inline-end:14px;top:50%;width:8px;height:8px;border-right:2px solid var(--mut);border-bottom:2px solid var(--mut);transform:translateY(-70%) rotate(45deg);pointer-events:none}
+button.go{flex:1 1 190px;border:0;border-radius:12px;padding:14px 18px;font:800 1rem/1 inherit;color:#fff;background:linear-gradient(120deg,var(--brand),var(--brand2));cursor:pointer;box-shadow:0 6px 16px -8px rgba(15,118,110,.8)}
+button.go:disabled{background:#c8d2dc;box-shadow:none;cursor:not-allowed}
+button.go.busy{opacity:.85}
+.hint{font-size:.8rem;color:var(--mut);margin:10px 2px 0}
+.err{display:none;margin-top:10px;border:1px solid #f3c9c5;background:#fff7f6;color:var(--err);border-radius:12px;padding:10px 12px;font-size:.86rem}
+.err.on{display:block}
+.results{margin-top:16px;display:flex;flex-direction:column;gap:12px}
+.res{border:1px solid var(--line);border-radius:14px;padding:12px;background:#fff}
+.res .head{display:flex;gap:10px;align-items:center;margin-bottom:10px}
+.res .head img{width:56px;height:56px;border-radius:10px;object-fit:cover;background:#eef1f5;border:1px solid var(--line)}
+.res .head .t{min-width:0;flex:1}
+.res .head .t b{display:block;font-size:.88rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;direction:ltr;text-align:start}
+.res .head .t span{font-size:.78rem;color:var(--mut)}
+.lk{display:flex;gap:8px;align-items:center;margin-top:7px}
+.lk label{flex:0 0 auto;font-size:.76rem;font-weight:700;color:var(--mut);min-width:64px}
+.lk input{flex:1;min-width:0;border:1px solid var(--line);border-radius:9px;padding:8px 10px;font:inherit;font-size:.78rem;color:var(--ink);background:#fbfcfe;direction:ltr;text-align:left}
+.lk button{border:1px solid var(--line);background:#fff;border-radius:9px;padding:8px 11px;font:700 .76rem/1 inherit;color:var(--brandd);cursor:pointer;white-space:nowrap}
+.lk button:hover{background:#eef6f5}
+.lk button.ok{background:#e7f6f1;border-color:#b7e3d3;color:#0b6b4f}
+.res .del{margin-top:9px;border-top:1px dashed var(--line);padding-top:9px}
+.res .del p{margin:0 0 6px;font-size:.76rem;color:var(--warn)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px;margin:26px 0 0}
+.feat{padding:16px;border-radius:16px;background:#fff;border:1px solid var(--line)}
+.feat .i{width:38px;height:38px;border-radius:11px;background:#e9f6f4;color:var(--brand);display:grid;place-items:center;margin-bottom:8px}
+.feat h3{margin:0 0 4px;font-size:.98rem}
+.feat p{margin:0;font-size:.86rem;color:var(--mut)}
+.stats{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin:22px 0 0}
+.stat{background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px 18px;text-align:center;min-width:140px}
+.stat b{display:block;font-size:1.25rem;line-height:1.3;font-variant-numeric:tabular-nums}
+.stat span{font-size:.78rem;color:var(--mut)}
+.limits{max-width:680px;margin:22px auto 0;border-radius:14px;border:1px solid #e6eef3;background:#f2f8fa;padding:12px 14px;font-size:.85rem;color:#33465c;text-align:center}
+.ad{border:1px dashed #d5dde6;border-radius:14px;background:#fbfcfe;color:#93a2b5;font-size:.76rem;text-align:center;padding:14px;margin:20px auto 0;max-width:680px}
+.ad[hidden]{display:none}
+footer{margin-top:34px;border-top:1px solid var(--line);background:#fff}
+.foot{display:flex;gap:14px;flex-wrap:wrap;align-items:center;justify-content:space-between;padding:18px 0;font-size:.84rem;color:var(--mut)}
+.foot nav{display:flex;gap:12px;flex-wrap:wrap}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+@media (max-width:560px){
+  .top-in{height:56px;gap:8px}
+  nav.links a{padding:6px 7px;font-size:.82rem}
+  .uploader{padding:12px}
+  #drop{padding:20px 10px}
+  .lk label{min-width:54px;font-size:.72rem}
+}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="wrap top-in">
+    <a class="brand" href="/img/">
+      <svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="9" fill="#0f766e"/><path d="M16 8v11m0 0l-4.5-4.5M16 19l4.5-4.5M9 23h14" stroke="#fff" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <span>SimSim Upload<small class="t-ar">رفع صور ولينكات</small><small class="t-en">Image hosting</small></span>
+    </a>
+    <nav class="links">
+      <a href="/img/"><span class="t-ar">الرئيسية</span><span class="t-en">Home</span></a>
+      <a href="/img/terms.html"><span class="t-ar">الشروط</span><span class="t-en">Terms</span></a>
+      <a href="/img/privacy.html"><span class="t-ar">الخصوصية</span><span class="t-en">Privacy</span></a>
+      <button class="lang" id="langBtn" type="button">EN</button>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="hero">
+    <h1><span class="t-ar">ارفع صورتك، <span class="g">خد اللينك، وخلاص</span></span><span class="t-en">Upload an image, <span class="g">get a link, done</span></span></h1>
+    <p><span class="t-ar">سحب وإفلات أو لصق من الكليبورد، لينك مباشر وصفحة صورة وBBCode وHTML، ومدة بقاء تختارها بنفسك. مجاني بالكامل.</span><span class="t-en">Drag, drop or paste. Direct link, image page, BBCode and HTML, with an expiry you choose. Completely free.</span></p>
+  </section>
+
+  <section class="card uploader" aria-label="uploader">
+    <div id="drop" tabindex="0" role="button" aria-label="choose images">
+      <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4m0 0L7.5 8.5M12 4l4.5 4.5"/><path d="M4 15v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/></svg>
+      <b><span class="t-ar">اسحب الصور هنا أو اضغط للاختيار</span><span class="t-en">Drop images here or click to choose</span></b>
+      <small><span class="t-ar">JPG · PNG · WebP · GIF — لحد 10 ميجا للصورة، 10 صور في المرة</span><span class="t-en">JPG · PNG · WebP · GIF — up to 10 MB each, 10 at a time</span></small>
+      <div class="paste"><span class="t-ar">أو الصق صورة بـ Ctrl+V</span><span class="t-en">or paste with Ctrl+V</span></div>
+      <input id="file" type="file" accept="image/png,image/jpeg,image/webp,image/gif" multiple>
+    </div>
+
+    <ul class="queue" id="queue"></ul>
+
+    <div class="controls">
+      <div class="sel">
+        <select id="dur" aria-label="expiry">
+          <option value="3600" data-ar="ساعة واحدة" data-en="1 hour">ساعة واحدة</option>
+          <option value="86400" data-ar="يوم" data-en="1 day">يوم</option>
+          <option value="604800" data-ar="أسبوع" data-en="1 week">أسبوع</option>
+          <option value="2592000" data-ar="شهر" data-en="1 month" selected>شهر</option>
+          <option value="0" data-ar="دائم" data-en="Forever">دائم</option>
+        </select>
+      </div>
+      <button class="go" id="go" type="button" disabled><span class="t-ar">ارفع الصور</span><span class="t-en">Upload</span></button>
+    </div>
+    <p class="hint" id="durhint"></p>
+    <div class="err" id="err"></div>
+    <div class="results" id="results"></div>
+  </section>
+
+  <div class="ad" id="adTop" hidden><span class="t-ar">مساحة إعلان</span><span class="t-en">Ad space</span></div>
+
+  <section class="grid">
+    <div class="feat">
+      <div class="i"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M3 15l4-4 4 4 3-3 4 4"/><circle cx="9" cy="8.5" r="1.2"/></svg></div>
+      <h3><span class="t-ar">سحب ولصق</span><span class="t-en">Drag &amp; paste</span></h3>
+      <p><span class="t-ar">اسحب الصور أو الصقها بـ Ctrl+V، وارفع كذا صورة مرة واحدة مع شريط تقدم لكل واحدة.</span><span class="t-en">Drop files or paste with Ctrl+V, upload several at once with a progress bar for each.</span></p>
+    </div>
+    <div class="feat">
+      <div class="i"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7 0l2-2a5 5 0 0 0-7-7l-1 1"/><path d="M14 11a5 5 0 0 0-7 0l-2 2a5 5 0 0 0 7 7l1-1"/></svg></div>
+      <h3><span class="t-ar">لينكات جاهزة</span><span class="t-en">Ready links</span></h3>
+      <p><span class="t-ar">لينك مباشر، صفحة صورة، BBCode وHTML — كل واحد بزر نسخ.</span><span class="t-en">Direct link, image page, BBCode and HTML, each with a copy button.</span></p>
+    </div>
+    <div class="feat">
+      <div class="i"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v5c0 4.4-3 8.3-7 10-4-1.7-7-5.6-7-10V6l7-3z"/><path d="M9.5 12l1.8 1.8L15 10"/></svg></div>
+      <h3><span class="t-ar">خصوصية حقيقية</span><span class="t-en">Real privacy</span></h3>
+      <p><span class="t-ar">الصور في مخزن خاص. مفيش صفحات عامة ولا بحث — اللي معاه اللينك بس هو اللي يشوف الصورة.</span><span class="t-en">Images live in a private store. No public gallery, no search — only someone holding the link can open an image.</span></p>
+    </div>
+    <div class="feat">
+      <div class="i"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></div>
+      <h3><span class="t-ar">مدة تختارها</span><span class="t-en">You pick the expiry</span></h3>
+      <p><span class="t-ar">ساعة، يوم، أسبوع، شهر أو دائم. بعد المدة اللينك يقف والصورة تتمسح من التخزين.</span><span class="t-en">1 hour, a day, a week, a month or forever. After that the link stops and the file is deleted.</span></p>
+    </div>
+  </section>
+
+  <div class="stats" id="stats">
+    <div class="stat"><b id="stImages">—</b><span class="t-ar">صورة محفوظة</span><span class="t-en">images stored</span></div>
+    <div class="stat"><b id="stBytes">—</b><span class="t-ar">مساحة مستخدمة</span><span class="t-en">storage used</span></div>
+    <div class="stat"><b id="st24">—</b><span class="t-ar">آخر 24 ساعة</span><span class="t-en">last 24 hours</span></div>
+  </div>
+
+  <p class="limits"><span class="t-ar"><b>حدود الاستخدام:</b> 10 ميجا للصورة · 10 صور في المرة · 40 رفع في الساعة لكل زائر. الملفات غير الصورية مرفوضة تلقائيًا.</span><span class="t-en"><b>Limits:</b> 10 MB per image · 10 images per batch · 40 uploads per hour per visitor. Non-image files are rejected automatically.</span></p>
+
+  <div class="ad" id="adBottom" hidden><span class="t-ar">مساحة إعلان</span><span class="t-en">Ad space</span></div>
+</main>
+
+<footer>
+  <div class="wrap foot">
+    <div>© <span id="yr">2026</span> SimSim Upload</div>
+    <nav>
+      <a href="/img/terms.html"><span class="t-ar">شروط الاستخدام</span><span class="t-en">Terms</span></a>
+      <a href="/img/privacy.html"><span class="t-ar">سياسة الخصوصية</span><span class="t-en">Privacy</span></a>
+      <a href="mailto:professormala.official@gmail.com"><span class="t-ar">تواصل معنا</span><span class="t-en">Contact</span></a>
+    </nav>
+  </div>
+</footer>
+
+<script>
+(function(){
+  "use strict";
+  var API = "https://reyaptrrovkkxjowlnws.supabase.co/functions/v1/site";
+  var KEY = "sb_publishable_yNILNXbXMnwBA4Cbpe5Xfg_Uza9Oohq";
+  var PAGE = "https://simsimserve.github.io/img/view.html";
+  var MAX_BYTES = 10 * 1024 * 1024, MAX_FILES = 10;
+
+  var $ = function(id){ return document.getElementById(id); };
+  var drop = $("drop"), file = $("file"), go = $("go"), dur = $("dur"),
+      queue = $("queue"), results = $("results"), err = $("err"), durhint = $("durhint");
+
+  var lang = (function(){
+    try { return localStorage.getItem("ssu-lang") || "ar"; } catch(e){ return "ar"; }
+  })();
+  function applyLang(l){
+    lang = l;
+    document.documentElement.setAttribute("data-lang", l);
+    document.documentElement.lang = l;
+    document.documentElement.dir = (l === "ar") ? "rtl" : "ltr";
+    $("langBtn").textContent = (l === "ar") ? "EN" : "عربي";
+    try { localStorage.setItem("ssu-lang", l); } catch(e){}
+    var opts = dur.options;
+    for (var i = 0; i < opts.length; i++) {
+      opts[i].textContent = (l === "ar") ? opts[i].getAttribute("data-ar") : opts[i].getAttribute("data-en");
+    }
+    renderDurHint();
+    refreshLabels();
+  }
+  $("langBtn").addEventListener("click", function(){ applyLang(lang === "ar" ? "en" : "ar"); });
+
+  var T = {
+    ar: {
+      choose: "ارفع الصور", uploading: "بيرفع…", again: "ارفع صور تانية",
+      waiting: "في الانتظار", done: "تم", failed: "فشل", removed: "اتشال",
+      tooBig: "أكبر من 10 ميجا", notImage: "مش صورة", empty: "ملف فاضي",
+      rate: "عدد الرفعات كتير دلوقتي. استنى شوية وجرب تاني.",
+      network: "النت قطع. اتأكد من الاتصال وجرب تاني.",
+      generic: "الرفع ماقدرش يكمل. جرب تاني.",
+      maxFiles: "أقصى عدد صور في المرة 10.",
+      direct: "مباشر", page: "صفحة", bb: "BBCode", html: "HTML", manage: "الحذف",
+      copy: "نسخ", copied: "اتنسخ ✓",
+      keep: "لينك الحذف ده يخصك انت بس — احتفظ بيه لو عايز تمسح الصورة قبل ميعادها.",
+      exp: function(v){
+        if (v === 0) return "دائم";
+        if (v === 3600) return "ساعة";
+        if (v === 86400) return "يوم";
+        if (v === 604800) return "أسبوع";
+        if (v === 2592000) return "شهر";
+        return "المدة المختارة";
+      },
+      hint: function(v){
+        if (v === 0) return "الصورة هتفضل محفوظة من غير ميعاد انتهاء.";
+        return "الصورة هتتمسح بعد " + T.ar.exp(v) + " من الرفع، واللينك هيقف بعدها.";
+      }
+    },
+    en: {
+      choose: "Upload", uploading: "Uploading…", again: "Upload more",
+      waiting: "Queued", done: "Done", failed: "Failed", removed: "Removed",
+      tooBig: "Over 10 MB", notImage: "Not an image", empty: "Empty file",
+      rate: "Too many uploads right now. Wait a bit and try again.",
+      network: "Connection lost. Check your network and try again.",
+      generic: "Upload failed. Please try again.",
+      maxFiles: "Max 10 images at a time.",
+      direct: "Direct", page: "Page", bb: "BBCode", html: "HTML", manage: "Delete",
+      copy: "Copy", copied: "Copied ✓",
+      keep: "This delete link is yours only — keep it if you may want to remove the image early.",
+      exp: function(v){
+        if (v === 0) return "forever";
+        if (v === 3600) return "1 hour";
+        if (v === 86400) return "1 day";
+        if (v === 604800) return "1 week";
+        if (v === 2592000) return "1 month";
+        return "the chosen period";
+      },
+      hint: function(v){
+        if (v === 0) return "The image stays stored with no expiry.";
+        return "The image is deleted " + T.en.exp(v) + " after upload, and the link stops working.";
+      }
+    }
+  };
+  function t(k){ return T[lang][k]; }
+
+  function renderDurHint(){ durhint.textContent = T[lang].hint(parseInt(dur.value, 10)); }
+  dur.addEventListener("change", renderDurHint);
+
+  function human(b){
+    if (b < 1024) return b + " B";
+    if (b < 1024 * 1024) return (b / 1024).toFixed(0) + " KB";
+    if (b < 1024 * 1024 * 1024) return (b / 1024 / 1024).toFixed(1) + " MB";
+    return (b / 1024 / 1024 / 1024).toFixed(2) + " GB";
+  }
+  function showErr(msg){ err.textContent = msg; err.className = "err on"; }
+  function clearErr(){ err.textContent = ""; err.className = "err"; }
+
+  var items = [];
+
+  function pick(files){
+    clearErr();
+    var list = Array.prototype.slice.call(files || []);
+    if (!list.length) return;
+    var room = MAX_FILES - items.length;
+    if (room <= 0) { showErr(t("maxFiles")); return; }
+    if (list.length > room) { showErr(t("maxFiles")); list = list.slice(0, room); }
+
+    list.forEach(function(f){
+      var okType = /^image\/(png|jpeg|webp|gif)$/i.test(f.type || "") || /\.(png|jpe?g|webp|gif)$/i.test(f.name || "");
+      var item = { id: "i" + Math.random().toString(36).slice(2), file: f, blob: null, status: "waiting", progress: 0, error: "" };
+      var li = document.createElement("li");
+      li.className = "q";
+      li.innerHTML =
+        '<img alt="">' +
+        '<div class="m"><div class="nm"></div><div class="sz"></div>' +
+        '<div class="bar"><i></i></div></div>' +
+        '<div class="pc"></div>' +
+        '<button class="x" type="button" aria-label="remove">✕</button>';
+      li.querySelector(".nm").textContent = f.name || "image";
+      li.querySelector(".sz").textContent = human(f.size);
+      var img = li.querySelector("img");
+      try { img.src = URL.createObjectURL(f); } catch(e){}
+      li.querySelector(".x").addEventListener("click", function(){
+        items = items.filter(function(x){ return x !== item; });
+        li.remove();
+        syncGo();
+      });
+      item.el = li;
+      item.pc = li.querySelector(".pc");
+      item.bar = li.querySelector(".bar i");
+      if (!f.size) { item.status = "err"; item.error = t("empty"); }
+      else if (!okType) { item.status = "err"; item.error = t("notImage"); }
+      else if (f.size > MAX_BYTES) { item.status = "err"; item.error = t("tooBig"); }
+      else item.status = "waiting";
+      if (item.status === "err") {
+        li.classList.add("err");
+        item.pc.textContent = item.error;
+      } else {
+        item.pc.textContent = t("waiting");
+      }
+      queue.appendChild(li);
+      items.push(item);
+    });
+    syncGo();
+  }
+
+  function syncGo(){
+    var ready = items.filter(function(x){ return x.status === "waiting"; }).length;
+    go.disabled = ready === 0;
+    if (ready > 0) go.innerHTML = '<span>' + t("choose") + ' (' + ready + ')</span>';
+    else go.innerHTML = '<span>' + t("choose") + '</span>';
+  }
+  function refreshLabels(){ items.forEach(function(x){ if (x.status === "waiting") x.pc.textContent = t("waiting"); }); syncGo(); }
+
+  drop.addEventListener("click", function(){ file.click(); });
+  drop.addEventListener("keydown", function(e){ if (e.key === "Enter" || e.key === " ") { e.preventDefault(); file.click(); } });
+  file.addEventListener("change", function(){ pick(file.files); file.value = ""; });
+
+  ["dragenter","dragover"].forEach(function(ev){
+    drop.addEventListener(ev, function(e){ e.preventDefault(); e.stopPropagation(); drop.classList.add("on"); });
+  });
+  ["dragleave","drop"].forEach(function(ev){
+    drop.addEventListener(ev, function(e){ e.preventDefault(); e.stopPropagation(); drop.classList.remove("on"); });
+  });
+  drop.addEventListener("drop", function(e){
+    if (e.dataTransfer && e.dataTransfer.files) pick(e.dataTransfer.files);
+  });
+
+  document.addEventListener("paste", function(e){
+    if (!e.clipboardData) return;
+    var out = [];
+    var its = e.clipboardData.items || [];
+    for (var i = 0; i < its.length; i++) {
+      if (its[i].kind === "file") {
+        var f = its[i].getAsFile();
+        if (f) {
+          if (!f.name) { try { f = new File([f], "pasted-" + Date.now() + ".png", { type: f.type || "image/png" }); } catch(err){} }
+          out.push(f);
+        }
+      }
+    }
+    if (out.length) { e.preventDefault(); pick(out); }
+  });
+
+  function shrink(f){
+    return new Promise(function(resolve){
+      var isPng = /png$/i.test(f.type || "");
+      if (f.size < 900 * 1024 || isPng || !window.createImageBitmap) { resolve(f); return; }
+      createImageBitmap(f).then(function(bmp){
+        var max = 1600, w = bmp.width, h = bmp.height;
+        if (w > max || h > max) { var r = Math.min(max / w, max / h); w = Math.round(w * r); h = Math.round(h * r); }
+        var c = document.createElement("canvas"); c.width = w; c.height = h;
+        c.getContext("2d").drawImage(bmp, 0, 0, w, h);
+        c.toBlob(function(blob){
+          if (!blob || blob.size >= f.size) { resolve(f); return; }
+          try { resolve(new File([blob], f.name.replace(/\.[a-z0-9]+$/i, "") + ".jpg", { type: "image/jpeg" })); }
+          catch(e){ resolve(f); }
+        }, "image/jpeg", 0.85);
+      }).catch(function(){ resolve(f); });
+    });
+  }
+
+  function put(item, secs){
+    return new Promise(function(resolve, reject){
+      var fd = new FormData();
+      fd.append("file", item.blob || item.file, item.file.name || "image.png");
+      fd.append("secs", String(secs));
+      var xhr = new XMLHttpRequest();
+      xhr.open("POST", API + "?a=upload");
+      xhr.setRequestHeader("apikey", KEY);
+      xhr.upload.onprogress = function(e){
+        if (!e.lengthComputable) return;
+        var p = Math.max(1, Math.round(e.loaded / e.total * 98));
+        item.progress = p;
+        item.bar.style.width = p + "%";
+        item.pc.textContent = p + "%";
+      };
+      xhr.onload = function(){
+        var j = {};
+        try { j = JSON.parse(xhr.responseText || "{}"); } catch(e){}
+        if (xhr.status >= 200 && xhr.status < 300 && j.url) resolve(j);
+        else reject(new Error(j.error || ("http_" + xhr.status)));
+      };
+      xhr.onerror = function(){ reject(new Error("network")); };
+      xhr.ontimeout = function(){ reject(new Error("network")); };
+      xhr.send(fd);
+    });
+  }
+
+  function errText(code){
+    if (code === "rate_limited") return t("rate");
+    if (code === "network") return t("network");
+    if (code === "not_image") return t("notImage");
+    if (code === "too_large") return t("tooBig");
+    return t("generic");
+  }
+
+  function copyText(v, btn){
+    var done = function(){ var old = btn.textContent; btn.textContent = t("copied"); btn.classList.add("ok"); setTimeout(function(){ btn.textContent = old; btn.classList.remove("ok"); }, 1600); };
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(v).then(done, function(){ fallback(v, done); });
+    } else fallback(v, done);
+  }
+  function fallback(v, done){
+    var ta = document.createElement("textarea");
+    ta.value = v; ta.style.position = "fixed"; ta.style.opacity = "0";
+    document.body.appendChild(ta); ta.select();
+    try { document.execCommand("copy"); done(); } catch(e){}
+    document.body.removeChild(ta);
+  }
+
+  function addResult(j){
+    var card = document.createElement("div");
+    card.className = "res";
+    var direct = j.url;
+    var page = j.pageUrl || (PAGE + "?id=" + j.id);
+    var bb = "[img]" + direct + "[/img]";
+    var html = '<a href="' + page + '"><img src="' + direct + '" alt=""></a>';
+    card.innerHTML =
+      '<div class="head"><img alt=""><div class="t"><b></b><span></span></div></div>' +
+      '<div class="lk"><label></label><input readonly><button type="button"></button></div>' +
+      '<div class="lk"><label></label><input readonly><button type="button"></button></div>' +
+      '<div class="lk"><label></label><input readonly><button type="button"></button></div>' +
+      '<div class="lk"><label></label><input readonly><button type="button"></button></div>' +
+      '<div class="del"><p></p><div class="lk"><label></label><input readonly><button type="button"></button></div></div>';
+    card.querySelector(".head img").src = direct;
+    card.querySelector(".head b").textContent = j.name || j.id;
+    var expTxt = (j.expAt === 0) ? T[lang].exp(0) : new Date(j.expAt * 1000).toLocaleString(lang === "ar" ? "ar-EG" : "en-GB", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" });
+    card.querySelector(".head span").textContent = human(j.size) + " · " + expTxt;
+
+    var rows = card.querySelectorAll(".lk");
+    var data = [
+      [t("direct"), direct],
+      [t("page"), page],
+      [t("bb"), bb],
+      [t("html"), html]
+    ];
+    data.forEach(function(pair, i){
+      var row = rows[i];
+      row.querySelector("label").textContent = pair[0];
+      row.querySelector("input").value = pair[1];
+      var b = row.querySelector("button");
+      b.textContent = t("copy");
+      b.addEventListener("click", function(){ copyText(pair[1], b); });
+    });
+
+    var delRow = card.querySelector(".del .lk");
+    card.querySelector(".del p").textContent = t("keep");
+    delRow.querySelector("label").textContent = t("manage");
+    delRow.querySelector("input").value = j.delUrl || (page + "&t=");
+    var db = delRow.querySelector("button");
+    db.textContent = t("copy");
+    db.addEventListener("click", function(){ copyText(delRow.querySelector("input").value, db); });
+
+    results.insertBefore(card, results.firstChild);
+  }
+
+  var busy = false;
+  go.addEventListener("click", function(){
+    if (busy) return;
+    var ready = items.filter(function(x){ return x.status === "waiting"; });
+    if (!ready.length) return;
+    busy = true; clearErr();
+    go.disabled = true; go.className = "go busy";
+    go.innerHTML = '<span>' + t("uploading") + '</span>';
+    var secs = parseInt(dur.value, 10);
+    if (isNaN(secs)) secs = 2592000;
+
+    var idx = 0, running = 0, CONC = 2;
+    function next(){
+      while (running < CONC && idx < ready.length) {
+        var item = ready[idx++];
+        running++;
+        item.status = "up";
+        item.pc.textContent = "1%";
+        shrink(item.file).then(function(blob){
+          item.blob = blob;
+          return put(item, secs);
+        }).then(function(res){
+          item.status = "done";
+          item.progress = 100;
+          item.bar.style.width = "100%";
+          item.pc.textContent = t("done");
+          item.el.classList.add("done");
+          addResult(res);
+        }).catch(function(e){
+          item.status = "err";
+          item.el.classList.add("err");
+          item.pc.textContent = t("failed");
+          item.error = errText(String(e && e.message));
+          showErr(item.error);
+        }).then(function(){
+          running--;
+          if (idx < ready.length) next();
+          else if (running === 0) finish();
+        });
+      }
+    }
+    function finish(){
+      busy = false;
+      go.className = "go";
+      syncGo();
+      loadStats();
+    }
+    next();
+  });
+
+  function fmt(n){ try { return n.toLocaleString(lang === "ar" ? "ar-EG" : "en-US"); } catch(e){ return String(n); } }
+  function loadStats(){
+    fetch(API + "?a=stats", { cache: "no-store" }).then(function(r){ return r.json(); }).then(function(j){
+      if (!j || typeof j.images !== "number") return;
+      $("stImages").textContent = fmt(j.images);
+      $("stBytes").textContent = human(j.bytes);
+      $("st24").textContent = fmt(j.last24h);
+    }).catch(function(){});
+  }
+
+  $("yr").textContent = String(new Date().getFullYear());
+  applyLang(lang);
+  loadStats();
+})();
+</script>
+</body>
+</html>
