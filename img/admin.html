@@ -243,6 +243,7 @@ input[type=password],input[type=text],select{width:100%;border:1px solid var(--l
   }
   function showLogin(msg){
     $("dash").hidden = true;
+    $("gateBox").hidden = true;
     $("loginBox").hidden = false;
     $("logout").hidden = true;
     var e = $("loginErr");
@@ -676,7 +677,7 @@ input[type=password],input[type=text],select{width:100%;border:1px solid var(--l
     if (window.SimSimAuth && window.SimSimAuth.user()) {
       useSession = true; token = "";
       api("?a=list&page=1").then(function(res){
-        if (res.ok) start("");
+        if (res.ok || (res.j && res.j.error === "gate_required")) start("");
         else { useSession = false; showLogin(""); }
       }).catch(function(){ useSession = false; showLogin(""); });
     } else {
@@ -717,7 +718,7 @@ input[type=password],input[type=text],select{width:100%;border:1px solid var(--l
   if (saved) {
     token = saved; useSession = false;
     api("?a=list&page=1").then(function(res){
-      if (res.ok) start(saved); else trySession();
+      if (res.ok || (res.j && res.j.error === "gate_required")) start(saved); else trySession();
     }).catch(function(){ trySession(); });
   } else {
     trySession();
