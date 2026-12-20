@@ -132,6 +132,17 @@ input[type=password],input[type=text],select{width:100%;border:1px solid var(--l
       <div class="vtop" id="vTop"></div>
     </div>
 
+    <div class="card" id="vipBox" style="margin-top:14px">
+      <div class="vhead"><b>لينك VIP</b><span>حدود بلا حدود · من غير انتهاء صلاحية</span></div>
+      <p id="vipStatus" style="font-size:.84rem;color:#5c6b82;margin:0 0 10px">—</p>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+        <input id="vipUrl" readonly dir="ltr" style="flex:1;min-width:200px;border:1px solid #e3e8ef;border-radius:10px;padding:9px 11px;font-size:.78rem;background:#fbfdfd">
+        <button class="btn" id="vipCopy" type="button">نسخ</button>
+        <button class="btn" id="vipNew" type="button">توليد توكن جديد</button>
+      </div>
+      <p style="font-size:.76rem;color:#a21c1c;margin:8px 0 0">لو اللينك اتسرب: اضغط «توليد توكن جديد» — اللينك القديم بيقف فورًا.</p>
+    </div>
+
     <div class="card toolbar">
       <div class="grow"><input id="q" type="text" placeholder="ابحث بالاسم أو الكود…"></div>
       <select id="sort">
@@ -364,6 +375,7 @@ input[type=password],input[type=text],select{width:100%;border:1px solid var(--l
     showDash();
     loadStats();
     loadVisits();
+    loadVip();
     load();
   }
 
@@ -426,6 +438,34 @@ input[type=password],input[type=text],select{width:100%;border:1px solid var(--l
       showLogin("");
     }
   }
+
+  function loadVip(){
+    api("?a=vip-status").then(function(res){
+      if (!res.ok || !res.j) return;
+      var u = res.j.url || "";
+      $("vipUrl").value = u;
+      $("vipStatus").textContent = res.j.active
+        ? "اللينك شغال — اتعمل في " + new Date(res.j.createdAt).toLocaleString("ar-EG", { day: "2-digit", month: "2-digit", year: "2-digit", hour: "2-digit", minute: "2-digit" })
+        : "مفيش لينك VIP شغال دلوقتي — اضغط «توليد توكن جديد».";
+    }).catch(function(){});
+  }
+  $("vipCopy").addEventListener("click", function(){
+    var inp = $("vipUrl");
+    if (!inp.value) return;
+    inp.select(); inp.setSelectionRange(0, 99999);
+    try { document.execCommand("copy"); } catch(e){}
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(inp.value).catch(function(){});
+    var b = $("vipCopy"); b.textContent = "تم ✓"; setTimeout(function(){ b.textContent = "نسخ"; }, 1400);
+  });
+  $("vipNew").addEventListener("click", function(){
+    if (!confirm("توليد توكن جديد؟ اللينك القديم هيقف فورًا ومش هيرجع.")) return;
+    var b = $("vipNew"); b.disabled = true;
+    api("?a=vip-new", { method: "POST" }).then(function(res){
+      if (!res.ok || !res.j || !res.j.url) { alert("تعذر التوليد، جرب تاني."); return; }
+      $("vipUrl").value = res.j.url;
+      loadVip();
+    }).catch(function(){ alert("مشكلة في الاتصال."); }).then(function(){ b.disabled = false; });
+  });
 
   var saved = "";
   try { saved = sessionStorage.getItem(KEY_STORE) || ""; } catch(e){}

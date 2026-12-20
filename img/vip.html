@@ -1,0 +1,208 @@
+<!doctype html>
+<html lang="ar" dir="rtl" data-lang="ar">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>رفع سريع — SimSim Upload</title>
+<meta name="robots" content="noindex,nofollow,noarchive">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#0f766e">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%230f766e'/%3E%3Cpath d='M16 8v11m0 0l-4.5-4.5M16 19l4.5-4.5M9 23h14' stroke='%23fff' stroke-width='2.4' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<style>
+*{box-sizing:border-box}
+:root{--ink:#0d1526;--mut:#5c6b82;--line:#e3e8ef;--bg:#f6f8fb;--brand:#0f766e;--brand2:#0ea5a4}
+html,body{margin:0;padding:0}
+body{background:linear-gradient(180deg,#f4fbfa 0%,var(--bg) 45%);color:var(--ink);font:16px/1.7 system-ui,-apple-system,"Segoe UI",Roboto,"Noto Kufi Arabic","Helvetica Neue",Arial,sans-serif;-webkit-text-size-adjust:100%;min-height:100vh}
+html[data-lang="ar"] .t-en{display:none!important}
+html[data-lang="en"] .t-ar{display:none!important}
+.wrap{max-width:760px;margin:0 auto;padding:0 14px}
+header.top{padding:14px 0 4px}
+.brand{display:flex;align-items:center;gap:9px;font-weight:800;font-size:1rem}
+.brand svg{width:30px;height:30px}
+.badge{margin-inline-start:auto;background:#0f766e;color:#fff;font:700 .72rem/1 inherit;padding:6px 10px;border-radius:999px;letter-spacing:.4px}
+.top-in{display:flex;align-items:center;gap:10px}
+h1{font-size:1.2rem;margin:14px 0 4px}
+.sub{color:var(--mut);font-size:.88rem;margin:0 0 14px}
+#drop{border:2px dashed #c8d8d6;background:#fff;border-radius:20px;padding:26px 16px;text-align:center;cursor:pointer;transition:border-color .15s,background .15s}
+#drop.hot{border-color:var(--brand);background:#f2fbf9}
+#drop svg{width:38px;height:38px;color:var(--brand);margin-bottom:6px}
+#drop b{display:block;font-size:1rem}
+#drop small{display:block;color:var(--mut);font-size:.8rem;margin-top:4px}
+#file{display:none}
+.list{margin:14px 0 0;display:flex;flex-direction:column;gap:10px}
+.item{background:#fff;border:1px solid var(--line);border-radius:14px;padding:11px 12px}
+.row{display:flex;align-items:center;gap:10px}
+.thumb{width:52px;height:52px;border-radius:10px;object-fit:cover;background:#eef2f6;flex:0 0 auto}
+.nm{flex:1;min-width:0}
+.nm b{display:block;font-size:.88rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.nm span{font-size:.76rem;color:var(--mut);direction:ltr;display:block}
+.bar{height:6px;background:#eef2f6;border-radius:99px;margin-top:8px;overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--brand),var(--brand2));transition:width .2s}
+.ok{color:#0b6b60;font-weight:700}
+.err{color:#a21c1c;font-weight:700}
+.links{margin-top:9px;display:flex;flex-direction:column;gap:6px}
+.lk{display:flex;gap:6px}
+.lk input{flex:1;min-width:0;border:1px solid var(--line);border-radius:9px;padding:8px 10px;font:inherit;font-size:.78rem;direction:ltr;background:#fbfdfd;color:#33465c}
+.lk button{border:1px solid var(--line);background:#fff;border-radius:9px;padding:8px 11px;font:700 .76rem/1 inherit;cursor:pointer;color:var(--ink)}
+.lk button.done{background:#e9f8f4;border-color:#bfe8dd;color:#0b6b60}
+#go{width:100%;border:0;border-radius:14px;padding:15px;font:800 1rem/1 inherit;color:#fff;background:linear-gradient(135deg,var(--brand),var(--brand2));margin-top:14px;cursor:pointer;min-height:52px}
+#go[disabled]{opacity:.55;cursor:progress}
+.note{font-size:.78rem;color:var(--mut);margin-top:12px;text-align:center}
+#msg{display:none;border-radius:12px;padding:10px 12px;font-size:.86rem;margin:12px 0 0}
+#msg.on{display:block;background:#fef2f2;border:1px solid #fbd5d5;color:#a21c1c}
+footer{margin:22px 0 30px;text-align:center;font-size:.76rem;color:var(--mut)}
+@media(max-width:420px){h1{font-size:1.08rem}#drop{padding:22px 12px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div class="top-in">
+      <span class="brand"><svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="9" fill="#0f766e"/><path d="M16 8v11m0 0l-4.5-4.5M16 19l4.5-4.5M9 23h14" stroke="#fff" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>SimSim Upload</span>
+      <span class="badge">VIP</span>
+    </div>
+  </header>
+
+  <h1><span class="t-ar">رفع سريع — من غير حدود</span><span class="t-en">Fast upload — no limits</span></h1>
+  <p class="sub"><span class="t-ar">من غير حد للعدد، ومن غير انتهاء صلاحية. الصور بتفضل شغالة طول ما الموقع شغال.</span><span class="t-en">No count limits and no expiry. Images stay online as long as the site runs.</span></p>
+
+  <div id="drop" tabindex="0" role="button">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4m0 0L7.5 8.5M12 4l4.5 4.5"/><path d="M4 15v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/></svg>
+    <b><span class="t-ar">اسحب الصور هنا أو اضغط للاختيار</span><span class="t-en">Drop images here or tap to choose</span></b>
+    <small><span class="t-ar">JPG · PNG · WebP · GIF — كذا صورة مرة واحدة</span><span class="t-en">JPG · PNG · WebP · GIF — several at once</span></small>
+    <input id="file" type="file" accept="image/png,image/jpeg,image/webp,image/gif" multiple>
+  </div>
+
+  <div id="msg"></div>
+  <div class="list" id="list"></div>
+  <button id="go" type="button" hidden><span class="t-ar">ارفع</span><span class="t-en">Upload</span></button>
+  <p class="note"><span class="t-ar">اللينك ده خاص — متشاركهوش.</span><span class="t-en">This link is private — do not share it.</span></p>
+  <footer>SimSim Upload · VIP</footer>
+</div>
+
+<script>
+(function(){
+  "use strict";
+  var API = "https://reyaptrrovkkxjowlnws.supabase.co/functions/v1/site";
+  var KEY = "sb_publishable_yNILNXbXMnwBA4Cbpe5Xfg_Uza9Oohq";
+  var MAX = 50 * 1024 * 1024;
+  var $ = function(id){ return document.getElementById(id); };
+  var lang = "ar";
+  try { lang = localStorage.getItem("ssu-lang") || "ar"; } catch(e){}
+
+  var key = (new URLSearchParams(location.search)).get("k") || "";
+  try { if (key) sessionStorage.setItem("vip_k", key); else key = sessionStorage.getItem("vip_k") || ""; } catch(e){}
+  if (!key || key.length < 32) {
+    $("drop").style.display = "none";
+    var m = $("msg"); m.className = "on";
+    m.textContent = "اللينك ناقص أو مش صحيح. استخدم اللينك الكامل اللي جالك.";
+    return;
+  }
+
+  var items = [];
+  var drop = $("drop"), file = $("file"), list = $("list"), go = $("go");
+
+  function human(b){ if(b<1024) return b+" B"; if(b<1048576) return (b/1024).toFixed(0)+" KB"; return (b/1048576).toFixed(1)+" MB"; }
+  function esc(s){ return String(s==null?"":s).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]}); }
+
+  function add(files){
+    for (var i=0;i<files.length;i++){
+      var f = files[i];
+      if (!/^image\/(png|jpeg|webp|gif)$/.test(f.type)) continue;
+      if (f.size > MAX) { alert("الصورة أكبر من 50 ميجا: " + f.name); continue; }
+      items.push({ file: f, progress: 0, done: null, error: null });
+    }
+    render();
+  }
+
+  function render(){
+    list.innerHTML = "";
+    items.forEach(function(it, idx){
+      var el = document.createElement("div");
+      el.className = "item";
+      el.innerHTML =
+        '<div class="row"><img class="thumb" alt=""><div class="nm"><b></b><span></span></div></div>' +
+        '<div class="bar"><i></i></div>' +
+        '<div class="links" hidden></div>';
+      el.querySelector(".nm b").textContent = it.file.name;
+      el.querySelector(".nm span").textContent = human(it.file.size) + " · " + (it.progress||0) + "%";
+      el.querySelector(".bar i").style.width = (it.progress||0) + "%";
+      try { el.querySelector(".thumb").src = URL.createObjectURL(it.file); } catch(e){}
+      if (it.done) {
+        el.querySelector(".nm span").innerHTML = '<span class="ok">تم ✓</span> ' + human(it.done.size);
+        var box = el.querySelector(".links"); box.hidden = false;
+        box.appendChild(linkRow("مباشر", it.done.url));
+        box.appendChild(linkRow("صفحة", it.done.pageUrl));
+      }
+      if (it.error) {
+        el.querySelector(".nm span").innerHTML = '<span class="err">فشل: ' + esc(it.error) + '</span>';
+      }
+      list.appendChild(el);
+    });
+    go.hidden = !items.some(function(x){ return !x.done && !x.error; });
+  }
+
+  function linkRow(label, url){
+    var d = document.createElement("div"); d.className = "lk";
+    var inp = document.createElement("input"); inp.value = url; inp.readOnly = true;
+    var b = document.createElement("button"); b.type = "button"; b.textContent = label;
+    b.onclick = function(){
+      inp.select(); inp.setSelectionRange(0, 99999);
+      var done = function(){ b.classList.add("done"); b.textContent = "تم"; setTimeout(function(){ b.classList.remove("done"); b.textContent = label; }, 1200); };
+      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(url).then(done).catch(function(){ try{ document.execCommand("copy"); done(); }catch(e){} });
+      else { try { document.execCommand("copy"); done(); } catch(e){} }
+    };
+    d.appendChild(inp); d.appendChild(b);
+    return d;
+  }
+
+  function uploadOne(it){
+    return new Promise(function(resolve){
+      var fd = new FormData();
+      fd.append("file", it.file, it.file.name);
+      fd.append("secs", "0");
+      var xhr = new XMLHttpRequest();
+      xhr.open("POST", API + "?a=upload");
+      xhr.setRequestHeader("apikey", KEY);
+      xhr.setRequestHeader("x-vip-key", key);
+      xhr.upload.onprogress = function(e){
+        if (!e.lengthComputable) return;
+        it.progress = Math.max(1, Math.round(e.loaded / e.total * 98));
+        render();
+      };
+      xhr.onload = function(){
+        var j = {};
+        try { j = JSON.parse(xhr.responseText || "{}"); } catch(e){}
+        if (xhr.status >= 200 && xhr.status < 300 && j.url) { it.progress = 100; it.done = j; }
+        else it.error = j.error || ("http_" + xhr.status);
+        render(); resolve();
+      };
+      xhr.onerror = function(){ it.error = "network"; render(); resolve(); };
+      xhr.send(fd);
+    });
+  }
+
+  async function start(){
+    go.disabled = true;
+    for (var i=0;i<items.length;i++){
+      if (!items[i].done && !items[i].error) await uploadOne(items[i]);
+    }
+    go.disabled = false;
+    render();
+  }
+
+  drop.addEventListener("click", function(){ file.click(); });
+  drop.addEventListener("keydown", function(e){ if (e.key === "Enter" || e.key === " ") { e.preventDefault(); file.click(); } });
+  file.addEventListener("change", function(){ add(file.files); file.value = ""; });
+  ["dragenter","dragover"].forEach(function(t){ drop.addEventListener(t, function(e){ e.preventDefault(); drop.classList.add("hot"); }); });
+  ["dragleave","drop"].forEach(function(t){ drop.addEventListener(t, function(e){ e.preventDefault(); drop.classList.remove("hot"); }); });
+  drop.addEventListener("drop", function(e){ if (e.dataTransfer && e.dataTransfer.files) add(e.dataTransfer.files); });
+  document.addEventListener("paste", function(e){
+    var f = e.clipboardData && e.clipboardData.files;
+    if (f && f.length) add(f);
+  });
+  go.addEventListener("click", start);
+})();
+</script>
+</body>
+</html>

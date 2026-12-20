@@ -2,6 +2,7 @@ User-agent: *
 Allow: /
 Disallow: /img/admin.html
 Disallow: /img/my.html
+Disallow: /img/vip.html
 Disallow: /img/view.html
 Disallow: /dashboard.html
 Disallow: /admin.html
