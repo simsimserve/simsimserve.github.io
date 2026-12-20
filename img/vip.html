@@ -48,6 +48,9 @@ h1{font-size:1.2rem;margin:14px 0 4px}
 #go{width:100%;border:0;border-radius:14px;padding:15px;font:800 1rem/1 inherit;color:#fff;background:linear-gradient(135deg,var(--brand),var(--brand2));margin-top:14px;cursor:pointer;min-height:52px}
 #go[disabled]{opacity:.55;cursor:progress}
 .note{font-size:.78rem;color:var(--mut);margin-top:12px;text-align:center}
+.exp{display:flex;align-items:center;gap:10px;background:#fff;border:1px solid var(--line);border-radius:14px;padding:10px 12px;margin-top:12px}
+.exp label{font-size:.86rem;font-weight:700}
+.exp select{flex:1;border:1px solid var(--line);border-radius:10px;padding:10px 12px;font:inherit;font-size:.9rem;background:#fff;color:var(--ink)}
 #msg{display:none;border-radius:12px;padding:10px 12px;font-size:.86rem;margin:12px 0 0}
 #msg.on{display:block;background:#fef2f2;border:1px solid #fbd5d5;color:#a21c1c}
 footer{margin:22px 0 30px;text-align:center;font-size:.76rem;color:var(--mut)}
@@ -71,6 +74,16 @@ footer{margin:22px 0 30px;text-align:center;font-size:.76rem;color:var(--mut)}
     <b><span class="t-ar">اسحب الصور هنا أو اضغط للاختيار</span><span class="t-en">Drop images here or tap to choose</span></b>
     <small><span class="t-ar">JPG · PNG · WebP · GIF — كذا صورة مرة واحدة</span><span class="t-en">JPG · PNG · WebP · GIF — several at once</span></small>
     <input id="file" type="file" accept="image/png,image/jpeg,image/webp,image/gif" multiple>
+  </div>
+
+  <div class="exp">
+    <label for="secs"><span class="t-ar">مدة البقاء</span><span class="t-en">Keep for</span></label>
+    <select id="secs">
+      <option value="0" selected data-ar="دائم (من غير حذف تلقائي)" data-en="Forever (no auto-delete)">دائم (من غير حذف تلقائي)</option>
+      <option value="3600" data-ar="ساعة" data-en="1 hour">ساعة</option>
+      <option value="604800" data-ar="أسبوع" data-en="1 week">أسبوع</option>
+      <option value="2592000" data-ar="شهر" data-en="1 month">شهر</option>
+    </select>
   </div>
 
   <div id="msg"></div>
@@ -129,7 +142,8 @@ footer{margin:22px 0 30px;text-align:center;font-size:.76rem;color:var(--mut)}
       el.querySelector(".bar i").style.width = (it.progress||0) + "%";
       try { el.querySelector(".thumb").src = URL.createObjectURL(it.file); } catch(e){}
       if (it.done) {
-        el.querySelector(".nm span").innerHTML = '<span class="ok">تم ✓</span> ' + human(it.done.size);
+        var expTxt = it.done.expiresAt ? ("· ينتهي " + new Date(it.done.expiresAt).toLocaleString("ar-EG", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" })) : "· دائم";
+        el.querySelector(".nm span").innerHTML = '<span class="ok">تم ✓</span> ' + human(it.done.size) + " " + expTxt;
         var box = el.querySelector(".links"); box.hidden = false;
         box.appendChild(linkRow("مباشر", it.done.url));
         box.appendChild(linkRow("صفحة", it.done.pageUrl));
@@ -160,7 +174,7 @@ footer{margin:22px 0 30px;text-align:center;font-size:.76rem;color:var(--mut)}
     return new Promise(function(resolve){
       var fd = new FormData();
       fd.append("file", it.file, it.file.name);
-      fd.append("secs", "0");
+      fd.append("secs", String(document.getElementById("secs").value || "0"));
       var xhr = new XMLHttpRequest();
       xhr.open("POST", API + "?a=upload");
       xhr.setRequestHeader("apikey", KEY);
