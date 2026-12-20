@@ -40,7 +40,7 @@ input[type=password],input[type=text],select{width:100%;border:1px solid var(--l
 .err.on{display:block}
 .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;margin-bottom:14px}
 .stat{padding:14px 16px}
-.stat b{display:block;font-size:1.35rem;font-variant-numeric:tabular-nums}
+.stat b{display:block;font-size:1.35rem;font-variant-numeric:tabular-nums;unicode-bidi:isolate}
 .stat span{font-size:.78rem;color:var(--mut)}
 .toolbar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;padding:12px;margin-bottom:12px}
 .toolbar .grow{flex:1 1 220px;min-width:0}
@@ -51,6 +51,7 @@ input[type=password],input[type=text],select{width:100%;border:1px solid var(--l
 .meta{padding:10px 12px 12px;display:flex;flex-direction:column;gap:6px;flex:1}
 .nm{font-size:.86rem;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;direction:ltr;text-align:start}
 .sub{font-size:.76rem;color:var(--mut);display:flex;gap:8px;flex-wrap:wrap}
+.sub span,.sub b{unicode-bidi:isolate}
 .sub b{color:var(--ink);font-weight:600}
 .acts{display:flex;gap:6px;flex-wrap:wrap;margin-top:auto}
 .acts .btn{padding:7px 10px;font-size:.76rem;border-radius:9px}
