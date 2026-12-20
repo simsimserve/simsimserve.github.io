@@ -94,9 +94,8 @@ footer{text-align:center;color:#9aa1a9;font-size:.78rem;padding-top:6px}
 (function(){
   "use strict";
   var CFG = {
-    url: "https://jeljhfialstjqhbvkbcz.supabase.co",
-    key: "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImplbGpoZmlhbHN0anFoYnZrYmN6Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTYzODk2MzgsImV4cCI6MjExMTk2NTYzOH0.ikRc6laj183YtXxpIS-Ho1UXgyEPfTXFgahpioR6Rd0",
-    bucket: "uploads",
+    fn: "https://reyaptrrovkkxjowlnws.supabase.co/functions/v1/upload",
+    key: "sb_publishable_yNILNXbXMnwBA4Cbpe5Xfg_Uza9Oohq",
     maxBytes: 10 * 1024 * 1024
   };
   var $ = function(id){ return document.getElementById(id); };
@@ -192,36 +191,18 @@ footer{text-align:center;color:#9aa1a9;font-size:.78rem;padding-top:6px}
     return "jpg";
   }
 
-  function sign(name, secs){
-    return fetch(CFG.url + "/storage/v1/object/sign/" + CFG.bucket + "/" + encodeURIComponent(name), {
-      method: "POST",
-      headers: { apikey: CFG.key, Authorization: "Bearer " + CFG.key, "Content-Type": "application/json" },
-      body: JSON.stringify({ expiresIn: secs })
-    }).then(function(r){
-      if (!r.ok) return r.text().then(function(t){ throw new Error("sign " + r.status + " " + t.slice(0, 120)); });
-      return r.json();
-    });
-  }
-
   function upload(f, secs){
-    var expAt = Math.floor(Date.now() / 1000) + secs;
-    var name = expAt + "_" + Math.random().toString(36).slice(2, 10) + "." + extOf(f);
-    return fetch(CFG.url + "/storage/v1/object/" + CFG.bucket + "/" + name, {
+    var fd = new FormData();
+    fd.append("file", f, f.name || ("image." + extOf(f)));
+    fd.append("secs", String(secs));
+    return fetch(CFG.fn, {
       method: "POST",
-      headers: {
-        apikey: CFG.key,
-        Authorization: "Bearer " + CFG.key,
-        "Content-Type": f.type || "application/octet-stream",
-        "cache-control": "max-age=3600",
-        "x-upsert": "false"
-      },
-      body: f
+      headers: { apikey: CFG.key, Authorization: "Bearer " + CFG.key },
+      body: fd
     }).then(function(r){
-      if (!r.ok) return r.text().then(function(t){ throw new Error("upload " + r.status + " " + t.slice(0, 120)); });
-      return sign(name, secs).then(function(j){
-        var s = j.signedURL || j.signedUrl || "";
-        if (s.charAt(0) !== "/") s = "/" + s;
-        return { name: name, url: CFG.url + "/storage/v1" + s, expAt: expAt };
+      return r.json().catch(function(){ throw new Error("http_" + r.status); }).then(function(j){
+        if (!r.ok || !j.url) throw new Error(j.error || ("http_" + r.status));
+        return { url: j.url, expAt: j.expAt };
       });
     });
   }
@@ -260,7 +241,12 @@ footer{text-align:center;color:#9aa1a9;font-size:.78rem;padding-top:6px}
       go.disabled = false;
       go.className = "";
       go.textContent = "ارفع الصورة";
-      showErr("الرفع ماقدرش يكمل. اتأكد من النت وحاول تاني." + (window.console ? "" : ""));
+      var em = { images_only: "الملف لازم يكون صورة (JPG أو PNG أو WebP أو GIF).",
+                 bad_size: "الصورة فاضية أو أكبر من 10 ميجا. صغّرها وارفعها تاني.",
+                 bad_duration: "اختار مدة صحيحة.",
+                 upload_failed: "الرفع ماقدرش يكمل. حاول تاني.",
+                 sign_failed: "الرفع تم بس اللينك ماطلعش. حاول تاني." };
+      showErr(em[String(e && e.message)] || "الرفع ماقدرش يكمل. اتأكد من النت وحاول تاني.");
       if (window.console) console.error(e);
     });
   });
