@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>تأكيد جهاز — SimSim Upload</title>
+<style>
+  :root{--ink:#15242b;--muted:#5c6b82;--line:#e3e8ef;--ok:#0f7b5f;--bad:#a21c1c;--bg:#f6f9f9}
+  *{box-sizing:border-box}
+  body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px;background:var(--bg);color:var(--ink);
+       font-family:system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif}
+  .card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:26px 22px;max-width:440px;width:100%;text-align:center;
+        box-shadow:0 6px 24px rgba(20,40,50,.07)}
+  h1{font-size:1.12rem;margin:0 0 12px}
+  p{font-size:.92rem;line-height:1.8;color:var(--muted);margin:0}
+  .icon{font-size:2rem;line-height:1;margin-bottom:10px}
+  .ok{color:var(--ok)}.bad{color:var(--bad)}
+  a.btn{display:inline-block;margin-top:18px;padding:10px 18px;border-radius:10px;background:#0f7b5f;color:#fff;text-decoration:none;font-size:.9rem}
+</style>
+</head>
+<body>
+<div class="card">
+  <div class="icon" id="ic">⏳</div>
+  <h1 id="tt">جاري تأكيد الجهاز…</h1>
+  <p id="ms">لحظة واحدة.</p>
+  <a class="btn" id="back" href="/img/admin.html" hidden>افتح لوحة التحكم</a>
+</div>
+<script>
+(function(){
+  var API = "https://reyaptrrovkkxjowlnws.supabase.co/functions/v1/admin";
+  var t = new URLSearchParams(location.search).get("t") || "";
+  function done(ok, title, msg){
+    document.getElementById("ic").textContent = ok ? "✅" : "⚠️";
+    document.getElementById("ic").className = "icon " + (ok ? "ok" : "bad");
+    document.getElementById("tt").textContent = title;
+    document.getElementById("ms").textContent = msg;
+    document.getElementById("back").hidden = !ok;
+  }
+  if (!/^[0-9a-f]{16,64}$/.test(t)) { done(false, "لينك غير صحيح", "التوكن ناقص أو شكله غلط."); return; }
+  fetch(API + "?a=device-approve&json=1&t=" + encodeURIComponent(t))
+    .then(function(r){ return r.json().catch(function(){ return {}; }).then(function(j){ return { ok: r.ok, j: j }; }); })
+    .then(function(res){
+      if (res.ok && res.j.ok) done(true, "تم تأكيد الجهاز", (res.j.label ? res.j.label + " " : "") + "بقى جهاز موثوق. ارجع للوحة التحكم وحدّث الصفحة، وهيدخلك بعد الـPIN.");
+      else if (res.j.error === "expired") done(false, "اللينك انتهت صلاحيته", "اطلب من الجهاز الجديد يدخل تاني، وهيوصله لينك جديد.");
+      else done(false, "لينك غير صحيح أو مستخدم", "مفيش جهاز بالتوكن ده، أو إنه اتأكد قبل كده.");
+    })
+    .catch(function(){ done(false, "مشكلة في الاتصال", "جرّب تفتح اللينك تاني بعد شوية."); });
+})();
+</script>
+</body>
+</html>
