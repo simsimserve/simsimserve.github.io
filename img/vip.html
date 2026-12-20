@@ -41,9 +41,13 @@ h1{font-size:1.2rem;margin:14px 0 4px}
 .ok{color:#0b6b60;font-weight:700}
 .err{color:#a21c1c;font-weight:700}
 .links{margin-top:9px;display:flex;flex-direction:column;gap:6px}
-.lk{display:flex;gap:6px}
-.lk input{flex:1;min-width:0;border:1px solid var(--line);border-radius:9px;padding:8px 10px;font:inherit;font-size:.78rem;direction:ltr;background:#fbfdfd;color:#33465c}
-.lk button{border:1px solid var(--line);background:#fff;border-radius:9px;padding:8px 11px;font:700 .76rem/1 inherit;cursor:pointer;color:var(--ink)}
+.lk{display:flex;gap:6px;align-items:center;background:#fbfdfd;border:1px solid var(--line);border-radius:10px;padding:5px 6px}
+.lk .lbl{font-size:.74rem;font-weight:700;color:var(--mut);white-space:nowrap;min-width:74px}
+.lk.primary{background:#f0fbf8;border-color:#bfe8dd}
+.lk.primary .lbl{color:#0b6b60}
+.lk.primary input{font-weight:700;color:#0b6b60}
+.lk input{flex:1;min-width:0;border:0;background:transparent;padding:6px 4px;font:inherit;font-size:.78rem;direction:ltr;color:#33465c;text-overflow:ellipsis}
+.lk button{border:1px solid var(--line);background:#fff;border-radius:9px;padding:8px 11px;font:700 .76rem/1 inherit;cursor:pointer;color:var(--ink);white-space:nowrap}
 .lk button.done{background:#e9f8f4;border-color:#bfe8dd;color:#0b6b60}
 #go{width:100%;border:0;border-radius:14px;padding:15px;font:800 1rem/1 inherit;color:#fff;background:linear-gradient(135deg,var(--brand),var(--brand2));margin-top:14px;cursor:pointer;min-height:52px}
 #go[disabled]{opacity:.55;cursor:progress}
@@ -145,8 +149,11 @@ footer{margin:22px 0 30px;text-align:center;font-size:.76rem;color:var(--mut)}
         var expTxt = it.done.expiresAt ? ("· ينتهي " + new Date(it.done.expiresAt).toLocaleString("ar-EG", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" })) : "· دائم";
         el.querySelector(".nm span").innerHTML = '<span class="ok">تم ✓</span> ' + human(it.done.size) + " " + expTxt;
         var box = el.querySelector(".links"); box.hidden = false;
-        box.appendChild(linkRow("مباشر", it.done.url));
-        box.appendChild(linkRow("صفحة", it.done.pageUrl));
+        var shortDirect = it.done.shortUrl || it.done.url;
+        box.appendChild(linkRow("صفحة الصورة", it.done.pageUrl, true));
+        box.appendChild(linkRow("لينك مباشر", shortDirect));
+        box.appendChild(linkRow("BBCode", "[img]" + shortDirect + "[/img]"));
+        box.appendChild(linkRow("HTML", '<a href="' + it.done.pageUrl + '"><img src="' + shortDirect + '" alt=""></a>'));
       }
       if (it.error) {
         el.querySelector(".nm span").innerHTML = '<span class="err">فشل: ' + esc(it.error) + '</span>';
@@ -156,10 +163,11 @@ footer{margin:22px 0 30px;text-align:center;font-size:.76rem;color:var(--mut)}
     go.hidden = !items.some(function(x){ return !x.done && !x.error; });
   }
 
-  function linkRow(label, url){
-    var d = document.createElement("div"); d.className = "lk";
+  function linkRow(label, url, primary){
+    var d = document.createElement("div"); d.className = "lk" + (primary ? " primary" : "");
+    var tag = document.createElement("span"); tag.className = "lbl"; tag.textContent = label;
     var inp = document.createElement("input"); inp.value = url; inp.readOnly = true;
-    var b = document.createElement("button"); b.type = "button"; b.textContent = label;
+    var b = document.createElement("button"); b.type = "button"; b.textContent = "نسخ";
     b.onclick = function(){
       inp.select(); inp.setSelectionRange(0, 99999);
       var done = function(){ b.classList.add("done"); b.textContent = "تم"; setTimeout(function(){ b.classList.remove("done"); b.textContent = label; }, 1200); };
