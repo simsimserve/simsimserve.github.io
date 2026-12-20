@@ -165,6 +165,7 @@ input[type=password],input[type=text],select{width:100%;border:1px solid var(--l
       if (!res.ok) return;
       $("stImages").textContent = Number(res.j.images || 0).toLocaleString("ar-EG");
       $("stBytes").textContent = human(Number(res.j.bytes || 0));
+      $("stBytes").dir = "ltr";
       $("st24").textContent = Number(res.j.last24h || 0).toLocaleString("ar-EG");
     }).catch(function(){});
   }
@@ -191,12 +192,23 @@ input[type=password],input[type=text],select{width:100%;border:1px solid var(--l
     thumb.href = it.url;
     thumb.style.backgroundImage = "url('" + it.url + "')";
     el.querySelector(".nm").textContent = it.name || it.code;
-    el.querySelector(".sub span").textContent = human(it.size);
-    el.querySelectorAll(".sub")[0].querySelectorAll("span")[1].textContent = (it.mime || "").replace("image/", "").toUpperCase();
-    el.querySelectorAll(".sub")[1].querySelector("b").textContent = fmtDate(it.createdAt);
-    el.querySelectorAll(".sub")[2].querySelector("b").textContent = exp;
-    el.querySelectorAll(".sub")[3].querySelector("b").textContent = it.views;
-    el.querySelectorAll(".sub")[3].querySelectorAll("span")[1].textContent = "· " + it.code;
+    var subs = el.querySelectorAll(".sub");
+    var sizeSpan = subs[0].querySelectorAll("span")[0];
+    var typeSpan = subs[0].querySelectorAll("span")[1];
+    sizeSpan.textContent = human(it.size);
+    sizeSpan.dir = "ltr";
+    typeSpan.textContent = (it.mime || "").replace("image/", "").toUpperCase();
+    typeSpan.dir = "ltr";
+    var upB = subs[1].querySelector("b");
+    upB.textContent = fmtDate(it.createdAt);
+    upB.dir = "ltr";
+    var expB = subs[2].querySelector("b");
+    expB.textContent = exp;
+    expB.dir = "ltr";
+    subs[3].querySelector("b").textContent = it.views;
+    var codeSpan = subs[3].querySelectorAll("span")[1];
+    codeSpan.textContent = "· " + it.code;
+    codeSpan.dir = "ltr";
     var pageA = el.querySelector(".acts a");
     pageA.href = it.pageUrl;
 
