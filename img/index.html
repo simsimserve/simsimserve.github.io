@@ -102,11 +102,22 @@ footer{margin-top:34px;border-top:1px solid var(--line);background:#fff}
 .foot nav{display:flex;gap:12px;flex-wrap:wrap}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 @media (max-width:560px){
-  .top-in{height:56px;gap:8px}
-  nav.links a{padding:6px 7px;font-size:.82rem}
+  .top-in{height:56px;gap:6px}
+  .brand{font-size:.92rem;gap:7px}
+  .brand span{white-space:nowrap}
+  .brand svg{width:28px;height:28px}
+  .brand small{display:none}
+  nav.links a{padding:6px 6px;font-size:.8rem}
+  nav.links a.opt{display:none}
+  .lang{padding:5px 9px;font-size:.76rem}
   .uploader{padding:12px}
   #drop{padding:20px 10px}
-  .lk label{min-width:54px;font-size:.72rem}
+  #drop small{display:block;padding:0 6px}
+  #drop .paste{display:block;width:max-content;margin:10px auto 0}
+  .lk{flex-wrap:wrap}
+  .lk input{flex:1 1 100%;order:2}
+  .lk button{order:1;margin-inline-start:auto}
+  .res .head img{width:44px;height:44px}
 }
 </style>
 </head>
@@ -119,8 +130,8 @@ footer{margin-top:34px;border-top:1px solid var(--line);background:#fff}
     </a>
     <nav class="links">
       <a href="/img/"><span class="t-ar">الرئيسية</span><span class="t-en">Home</span></a>
-      <a href="/img/terms.html"><span class="t-ar">الشروط</span><span class="t-en">Terms</span></a>
-      <a href="/img/privacy.html"><span class="t-ar">الخصوصية</span><span class="t-en">Privacy</span></a>
+      <a class="opt" href="/img/terms.html"><span class="t-ar">الشروط</span><span class="t-en">Terms</span></a>
+      <a class="opt" href="/img/privacy.html"><span class="t-ar">الخصوصية</span><span class="t-en">Privacy</span></a>
       <button class="lang" id="langBtn" type="button">EN</button>
     </nav>
   </div>

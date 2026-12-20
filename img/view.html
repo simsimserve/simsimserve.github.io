@@ -54,6 +54,16 @@ main{padding:22px 0 40px}
 footer{margin-top:26px;border-top:1px solid var(--line);background:#fff}
 .foot{display:flex;gap:12px;flex-wrap:wrap;align-items:center;justify-content:space-between;padding:16px 0;font-size:.84rem;color:var(--mut)}
 .foot nav{display:flex;gap:12px;flex-wrap:wrap}
+@media (max-width:560px){
+  .top-in{height:56px;gap:6px}
+  .brand{font-size:.92rem;gap:7px}
+  .brand svg{width:28px;height:28px}
+  nav.links a{padding:6px 6px;font-size:.8rem}
+  nav.links a.opt{display:none}
+  .lang{padding:5px 9px;font-size:.76rem}
+  .viewer{padding:10px}
+  .btn{padding:10px 13px;font-size:.85rem}
+}
 </style>
 </head>
 <body>
@@ -65,8 +75,8 @@ footer{margin-top:26px;border-top:1px solid var(--line);background:#fff}
     </a>
     <nav class="links">
       <a href="/img/"><span class="t-ar">رفع صور</span><span class="t-en">Upload</span></a>
-      <a href="/img/terms.html"><span class="t-ar">الشروط</span><span class="t-en">Terms</span></a>
-      <a href="/img/privacy.html"><span class="t-ar">الخصوصية</span><span class="t-en">Privacy</span></a>
+      <a class="opt" href="/img/terms.html"><span class="t-ar">الشروط</span><span class="t-en">Terms</span></a>
+      <a class="opt" href="/img/privacy.html"><span class="t-ar">الخصوصية</span><span class="t-en">Privacy</span></a>
       <button class="lang" id="langBtn" type="button">EN</button>
     </nav>
   </div>
