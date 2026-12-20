@@ -131,6 +131,7 @@ footer{margin-top:26px;border-top:1px solid var(--line);background:#fff}
 (function(){
   "use strict";
   var API = "https://reyaptrrovkkxjowlnws.supabase.co/functions/v1/site";
+  var KEY = "sb_publishable_yNILNXbXMnwBA4Cbpe5Xfg_Uza9Oohq";
   var $ = function(id){ return document.getElementById(id); };
   var qs = new URLSearchParams(location.search);
   var id = (qs.get("id") || "").trim();
@@ -229,7 +230,7 @@ footer{margin-top:26px;border-top:1px solid var(--line);background:#fff}
 
   function load(){
     if (!/^[a-z0-9]{6,16}$/i.test(id)) { showState(t("notFound"), t("notFoundTxt")); return; }
-    fetch(API + "?a=view&id=" + encodeURIComponent(id), { cache: "no-store" })
+    fetch(API + "?a=view&id=" + encodeURIComponent(id), { cache: "no-store", headers: { apikey: KEY } })
       .then(function(r){ return r.json().then(function(j){ return { ok: r.ok, j: j }; }); })
       .then(function(res){
         if (!res.ok || !res.j || !res.j.url) {
@@ -304,7 +305,7 @@ footer{margin-top:26px;border-top:1px solid var(--line);background:#fff}
       st.textContent = t("deleting");
       fetch(API + "?a=delete", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: { "Content-Type": "application/json", apikey: KEY },
         body: JSON.stringify({ id: id, t: tok })
       }).then(function(r){ return r.json().then(function(j){ return { ok: r.ok, j: j }; }); })
         .then(function(res){

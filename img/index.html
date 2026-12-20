@@ -621,7 +621,7 @@ footer{margin-top:34px;border-top:1px solid var(--line);background:#fff}
       state.textContent = "…";
       fetch(API + "?a=claim", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: { "Content-Type": "application/json", apikey: KEY },
         body: JSON.stringify({ id: j.id, t: tok, code: v })
       }).then(function(r){ return r.json().then(function(x){ return { ok: r.ok, x: x }; }); })
         .then(function(res){
@@ -697,7 +697,7 @@ footer{margin-top:34px;border-top:1px solid var(--line);background:#fff}
 
   function fmt(n){ try { return n.toLocaleString(lang === "ar" ? "ar-EG" : "en-US"); } catch(e){ return String(n); } }
   function loadStats(){
-    fetch(API + "?a=stats", { cache: "no-store" }).then(function(r){ return r.json(); }).then(function(j){
+    fetch(API + "?a=stats", { cache: "no-store", headers: { apikey: KEY } }).then(function(r){ return r.json(); }).then(function(j){
       if (!j || typeof j.images !== "number") return;
       $("stImages").textContent = fmt(j.images);
       $("stBytes").textContent = human(j.bytes);
