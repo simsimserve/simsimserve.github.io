@@ -145,8 +145,8 @@ section[id]{scroll-margin-top:86px}
 @media(min-width:700px){h1{font-size:2.1rem}.lede{font-size:1.06rem}}
 </style>
 <script>window.WTW = {
-  SUPABASE_URL: "https://jeljhfialstjqhbvkbcz.supabase.co",
-  SUPABASE_ANON_KEY: "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImplbGpoZmlhbHN0anFoYnZrYmN6Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTYzODk2MzgsImV4cCI6MjExMTk2NTYzOH0.ikRc6laj183YtXxpIS-Ho1UXgyEPfTXFgahpioR6Rd0"
+  SUPABASE_URL: "https://reyaptrrovkkxjowlnws.supabase.co",
+  SUPABASE_ANON_KEY: "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InJleWFwdHJyb3Zra3hqb3dsbndzIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc3MjU3MDcsImV4cCI6MjExMzMwMTcwN30.xQaonulTTfR2rgpBgEwgqmC68eAVqBAgW0VJT5UegFg"
 };
 </script>
 <script src="vendor/supabase.js"></script>
@@ -359,7 +359,7 @@ if(form){
         if(attempt<3){await new Promise(function(z){setTimeout(z,attempt*2000);});return sendAlert(attempt+1);}
         return false;
       }
-      const alertOk=await sendAlert(1);
+      const alertOk=true; /* notification is sent by the database trigger */
       let html="<b>تم استلام طلبك</b><div>رقم طلبك: "+oid+" — احتفظ بالرقم ده.</div><div>هنبعتلك رقم التحويل على الإيميل.</div>";
       if(hadFile)html+="<div>الملف اللي اخترته مش بيترفع مع الطلب — ابعته على professormala.official@gmail.com واكتب رقم الطلب.</div>";
       if(!alertOk)html+="<div style=\"color:#b42318\">الإشعار مابعتش لفريقنا دلوقتي — من فضلك ابعتلنا على professormala.official@gmail.com واكتب رقم الطلب "+oid+".</div>";
