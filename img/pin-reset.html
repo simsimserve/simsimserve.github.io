@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>تعيين رقم سري جديد — SimSim Upload</title>
+<style>
+  :root{--ink:#0d1526;--mut:#5c6b82;--line:#e3e8ef;--brand:#0f766e;--err:#b42318}
+  *{box-sizing:border-box}
+  body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;padding:22px;background:#f6f8fb;color:var(--ink);
+       font:16px/1.7 system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif}
+  .card{background:#fff;border:1px solid var(--line);border-radius:18px;padding:24px;max-width:420px;width:100%;
+        box-shadow:0 10px 30px -24px rgba(16,24,40,.35)}
+  h1{font-size:1.12rem;margin:0 0 6px}
+  p{margin:0 0 16px;color:var(--mut);font-size:.88rem}
+  label{display:block;font-size:.85rem;font-weight:700;margin:0 0 6px}
+  input{width:100%;border:1px solid var(--line);border-radius:11px;padding:13px;font:inherit;text-align:center;
+        letter-spacing:.5em;direction:ltr;font-weight:800;font-size:1.15rem}
+  input+label{margin-top:12px}
+  button{width:100%;margin-top:14px;padding:12px;border:0;border-radius:11px;background:var(--brand);color:#fff;font:700 .95rem/1 inherit;cursor:pointer}
+  button:disabled{opacity:.6}
+  .err{display:none;margin-top:12px;border:1px solid #f3c9c5;background:#fff7f6;color:var(--err);border-radius:11px;padding:9px 12px;font-size:.84rem}
+  .err.on{display:block}
+  .ok{display:none;margin-top:12px;border:1px solid #bfe3d7;background:#f2fbf7;color:#0f7b5f;border-radius:11px;padding:9px 12px;font-size:.84rem}
+  .ok.on{display:block}
+</style>
+</head>
+<body>
+<div class="card">
+  <h1>تعيين رقم سري جديد</h1>
+  <p id="sub">اكتب الرقم الجديد مرتين. اللينك ده صالح مرة واحدة ولمدة قصيرة.</p>
+  <div id="form">
+    <label for="p1">الرقم السري (6 أرقام)</label>
+    <input id="p1" type="password" inputmode="numeric" maxlength="6" autocomplete="off" placeholder="••••••">
+    <label for="p2">أعد كتابته</label>
+    <input id="p2" type="password" inputmode="numeric" maxlength="6" autocomplete="off" placeholder="••••••">
+    <button id="go" type="button">حفظ الرقم</button>
+  </div>
+  <div class="err" id="err"></div>
+  <div class="ok" id="ok"></div>
+</div>
+<script>
+(function(){
+  var API = "https://reyaptrrovkkxjowlnws.supabase.co/functions/v1/admin";
+  var t = new URLSearchParams(location.search).get("t") || "";
+  var $ = function(id){ return document.getElementById(id); };
+  function err(m){ var e=$("err"); if(m){e.textContent=m;e.className="err on";} else {e.textContent="";e.className="err";} }
+  function ok(m){ var e=$("ok"); e.textContent=m; e.className="ok on"; }
+  if (!/^[0-9a-f]{16,64}$/.test(t)) { err("اللينك ناقص أو شكله غلط."); $("form").hidden = true; return; }
+  $("go").addEventListener("click", function(){
+    var a = ($("p1").value||"").replace(/\D/g,""), b = ($("p2").value||"").replace(/\D/g,"");
+    if (a.length !== 6) return err("الرقم لازم 6 أرقام.");
+    if (a !== b) { $("p2").value = ""; return err("الرقمين مش زي بعض."); }
+    $("go").disabled = true; err("");
+    fetch(API + "?a=pin-reset-apply", {
+      method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ t: t, pin: a })
+    }).then(function(r){ return r.json().catch(function(){ return {}; }).then(function(j){ return { ok: r.ok, j: j }; }); })
+      .then(function(res){
+        $("go").disabled = false;
+        if (res.ok && res.j.ok) {
+          $("form").hidden = true;
+          $("sub").textContent = "الرقم الجديد اتسجل. كل الأجهزة القديمة اتشالت.";
+          ok("تقدر تدخل لوحة التحكم بالرقم الجديد دلوقتي.");
+          return;
+        }
+        var e = (res.j && res.j.error) || "";
+        if (e === "used") err("اللينك ده اتستخدم قبل كده.");
+        else if (e === "expired") err("اللينك انتهت صلاحيته. اطلب لينك جديد من صفحة الدخول.");
+        else if (e === "bad_token") err("اللينك غير صحيح.");
+        else if (e === "bad_format") err("الرقم لازم 6 أرقام.");
+        else err("مشكلة في الاتصال. جرّب تاني.");
+      }).catch(function(){ $("go").disabled = false; err("مشكلة في الاتصال. جرّب تاني."); });
+  });
+})();
+</script>
+</body>
+</html>

@@ -130,12 +130,16 @@ input[type=password],input[type=text],select{width:100%;border:1px solid var(--l
 
 
   <section class="card gate" id="gateBox" hidden>
-    <h1>خطوة الـPIN</h1>
+    <h1 id="gateTitle">خطوة الـPIN</h1>
     <p id="gateSub">اكتب الـPIN المكوّن من 6 أرقام.</p>
     <div class="pin-dots" id="pinDots"><i></i><i></i><i></i><i></i><i></i><i></i></div>
     <input id="pinIn" type="password" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="••••••">
+    <input id="pinIn2" type="password" inputmode="numeric" autocomplete="off" maxlength="6" placeholder="أعد كتابته" hidden style="margin-top:10px">
     <button class="btn primary" id="pinGo" type="button" style="width:100%;margin-top:12px;padding:12px">دخول</button>
     <div class="err" id="gateErr"></div>
+    <div id="gateForgot" style="margin-top:14px;font-size:.82rem;color:var(--mut)">
+      <a href="#" id="forgotLink">نسيت الرقم السري؟</a>
+    </div>
   </section>
 
   <section id="dash" hidden>
@@ -176,6 +180,7 @@ input[type=password],input[type=text],select{width:100%;border:1px solid var(--l
         <button class="btn" id="pinChangeBtn" type="button">تغيير الـPIN</button>
         <button class="btn danger" id="devRevokeBtn" type="button">إلغاء الأجهزة الموثوقة</button>
         <button class="btn" id="devReload" type="button">تحديث قائمة الأجهزة</button>
+        <button class="btn danger" id="pinResetBtn" type="button">إلغاء الرقم وإعادة التعيين</button>
       </div>
       <div id="pinChangeForm" hidden>
         <label for="pinCur">الـPIN الحالي</label>
@@ -311,13 +316,20 @@ input[type=password],input[type=text],select{width:100%;border:1px solid var(--l
     var dots = $("pinDots").children;
     for (var i = 0; i < dots.length; i++) dots[i].className = i < n ? "on" : "";
   }
-  function showGate(msg){
+  var gateMode = "enter";
+  function showGate(msg, mode){
+    if (mode) gateMode = mode;
     $("loginBox").hidden = true;
     $("dash").hidden = true;
     $("gateBox").hidden = false;
     $("logout").hidden = false;
-    $("gateSub").textContent = "اكتب الـPIN المكوّن من 6 أرقام.";
-    $("pinGo").textContent = "دخول";
+    var isSet = gateMode === "set";
+    $("gateTitle").textContent = isSet ? "حدد رقمك السري" : "خطوة الـPIN";
+    $("gateSub").textContent = isSet ? "اختار 6 أرقام تعرفها انت لوحدك، واكتبها مرتين. مفيش رقم افتراضي." : "اكتب الـPIN المكوّن من 6 أرقام.";
+    $("pinIn2").hidden = !isSet;
+    $("pinDots").hidden = isSet;
+    $("gateForgot").hidden = isSet;
+    $("pinGo").textContent = isSet ? "حفظ الرقم" : "دخول";
     $("pinIn").disabled = false;
     $("pinGo").disabled = false;
     gateErr(msg || "");
@@ -327,7 +339,12 @@ input[type=password],input[type=text],select{width:100%;border:1px solid var(--l
     deviceId = getDevice();
     try { gateToken = sessionStorage.getItem(GATE_KEY) || ""; } catch(e){ gateToken = ""; }
     if (gateToken) { enterDash(); return; }
-    showGate("");
+    fetch(API + "?a=pin-state&device=" + encodeURIComponent(deviceId), { headers: authHeaders() })
+      .then(function(r){ return r.json().catch(function(){ return {}; }); })
+      .then(function(j){
+        if (j && j.has_pin === false) showGate("", "set");
+        else showGate("", "enter");
+      }).catch(function(){ showGate("", "enter"); });
   }
   function enterDash(){
     $("gateBox").hidden = true;
@@ -360,9 +377,14 @@ input[type=password],input[type=text],select{width:100%;border:1px solid var(--l
   function submitPin(){
     var v = ($("pinIn").value || "").replace(/\D/g, "");
     if (v.length !== 6) { gateErr("اكتب 6 أرقام."); return; }
+    if (gateMode === "set") {
+      var v2 = ($("pinIn2").value || "").replace(/\D/g, "");
+      if (v2.length !== 6) { gateErr("اكتب الرقم مرتين."); return; }
+      if (v !== v2) { gateErr("الرقمين مش زي بعض."); $("pinIn2").value = ""; return; }
+    }
     $("pinGo").disabled = true;
     gateErr("");
-    fetch(API + "?a=gate", {
+    fetch(API + (gateMode === "set" ? "?a=pin-init" : "?a=gate"), {
       method: "POST",
       headers: Object.assign(authHeaders(), { "Content-Type": "application/json" }),
       body: JSON.stringify({ pin: v, device: deviceId, fp: fingerprint() })
@@ -386,6 +408,8 @@ input[type=password],input[type=text],select{width:100%;border:1px solid var(--l
         }
         if (e === "bad_pin") { gateErr("الـPIN غلط. فاضل " + (res.j.remaining || 0) + " محاولة قبل القفل 15 دقيقة."); $("pinIn").value = ""; paintDots(); return; }
         if (e === "rate_limited") { gateErr("محاولات كتير. استنى شوية."); return; }
+        if (e === "already_set") { gateMode = "enter"; showGate("الرقم اتحفظ بالفعل. اكتبه."); return; }
+        if (e === "bad_format") { gateErr("الرقم لازم 6 أرقام."); return; }
         gateErr("مشكلة في الاتصال. جرّب تاني.");
       }).catch(function(){ $("pinGo").disabled = false; gateErr("مشكلة في الاتصال. جرّب تاني."); });
   }
@@ -657,6 +681,32 @@ input[type=password],input[type=text],select{width:100%;border:1px solid var(--l
     if (this.value.length === 6) submitPin();
   });
   $("pinGo").addEventListener("click", submitPin);
+  $("pinIn2").addEventListener("input", function(){
+    this.value = this.value.replace(/\D/g, "").slice(0, 6);
+    if (this.value.length === 6 && (($("pinIn").value || "").length === 6)) submitPin();
+  });
+  $("forgotLink").addEventListener("click", function(e){
+    e.preventDefault();
+    if (!confirm("هيتبعت لينك استعادة على إيميل المالك، وصلاحيته 20 دقيقة. تكمل؟")) return;
+    gateErr("");
+    fetch(API + "?a=pin-reset-request", { method: "POST", headers: authHeaders() })
+      .then(function(r){ return r.json().catch(function(){ return {}; }); })
+      .then(function(j){
+        if (j && j.ok) gateErr("تم الإرسال. اللينك بيوصل على إيميل المالك خلال دقايق.");
+        else if (j && j.error === "rate_limited") gateErr("طلبات كتير. استنى شوية.");
+        else gateErr("مقدرتش أبعت اللينك. جرّب تاني.");
+      }).catch(function(){ gateErr("مشكلة في الاتصال."); });
+  });
+  $("pinResetBtn").addEventListener("click", function(){
+    if (!confirm("هيتشال الرقم السري وكل الأجهزة الموثوقة، وأول دخول جديد هيطلب منك تحدد رقم جديد. تكمل؟")) return;
+    api("?a=pin-clear", { method: "POST" }).then(function(res){
+      if (res.ok) {
+        try { sessionStorage.removeItem(GATE_KEY); } catch(e){}
+        gateToken = "";
+        alert("تم. اخرج وادخل تاني عشان تحدد رقم جديد.");
+      } else alert("مقدرتش أنفذ الطلب. جرّب تاني.");
+    }).catch(function(){ alert("مشكلة في الاتصال."); });
+  });
   $("pinChangeBtn").addEventListener("click", function(){ $("pinChangeForm").hidden = !$("pinChangeForm").hidden; });
   $("pinCancel").addEventListener("click", function(){ $("pinChangeForm").hidden = true; showPinMsg(""); });
   $("pinSave").addEventListener("click", changePin);
