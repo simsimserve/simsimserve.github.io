@@ -1,15 +1,11 @@
 User-agent: *
-Allow: /img/
-Allow: /img/how.html
-Allow: /img/about.html
-Allow: /img/contact.html
-Allow: /img/terms.html
-Allow: /img/privacy.html
+Allow: /
 Disallow: /img/admin.html
+Disallow: /img/my.html
 Disallow: /img/view.html
-Disallow: /p/
-Disallow: /i/
 Disallow: /dashboard.html
 Disallow: /admin.html
+Disallow: /p/
+Disallow: /i/
 
 Sitemap: https://simsimserve.github.io/sitemap.xml
