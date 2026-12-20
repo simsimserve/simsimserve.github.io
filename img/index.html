@@ -530,42 +530,46 @@ footer{margin-top:34px;border-top:1px solid var(--line);background:#fff}
     if (isNaN(secs)) secs = 2592000;
 
     var idx = 0, running = 0, CONC = 2;
-    function next(){
-      while (running < CONC && idx < ready.length) {
-        var item = ready[idx++];
-        running++;
-        item.status = "up";
-        item.pc.textContent = "1%";
-        shrink(item.file).then(function(blob){
-          item.blob = blob;
-          return put(item, secs);
-        }).then(function(res){
-          item.status = "done";
-          item.progress = 100;
-          item.bar.style.width = "100%";
-          item.pc.textContent = t("done");
-          item.el.classList.add("done");
-          addResult(res);
-        }).catch(function(e){
-          item.status = "err";
-          item.el.classList.add("err");
-          item.pc.textContent = t("failed");
-          item.error = errText(String(e && e.message));
-          showErr(item.error);
-        }).then(function(){
-          running--;
-          if (idx < ready.length) next();
-          else if (running === 0) finish();
-        });
-      }
+
+    function runOne(item){
+      running++;
+      item.status = "up";
+      item.pc.textContent = "1%";
+      shrink(item.file).then(function(blob){
+        item.blob = blob;
+        return put(item, secs);
+      }).then(function(res){
+        item.status = "done";
+        item.progress = 100;
+        item.bar.style.width = "100%";
+        item.pc.textContent = t("done");
+        item.el.classList.add("done");
+        addResult(res);
+      }).catch(function(e){
+        item.status = "err";
+        item.el.classList.add("err");
+        item.pc.textContent = t("failed");
+        item.error = errText(String(e && e.message));
+        showErr(item.error);
+      }).then(function(){
+        running--;
+        pump();
+      });
     }
+
+    function pump(){
+      while (running < CONC && idx < ready.length) runOne(ready[idx++]);
+      if (running === 0 && idx >= ready.length) finish();
+    }
+
     function finish(){
       busy = false;
       go.className = "go";
       syncGo();
       loadStats();
     }
-    next();
+
+    pump();
   });
 
   function fmt(n){ try { return n.toLocaleString(lang === "ar" ? "ar-EG" : "en-US"); } catch(e){ return String(n); } }
