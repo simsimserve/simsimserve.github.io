@@ -407,24 +407,27 @@ input[type=password],input[type=text],select{width:100%;border:1px solid var(--l
   $("prev").addEventListener("click", function(){ if (state.page > 1) { state.page--; load(); } });
   $("next").addEventListener("click", function(){ if (state.page < state.pages) { state.page++; load(); } });
 
-  // already signed in as the owner? use that session
-  if (window.SimSimAuth && window.SimSimAuth.user()) {
-    useSession = true; token = "";
-    api("?a=list&page=1").then(function(res){
-      if (res.ok) start("");
-      else { useSession = false; showLogin(""); }
-    }).catch(function(){ useSession = false; showLogin(""); });
+  function trySession(){
+    if (window.SimSimAuth && window.SimSimAuth.user()) {
+      useSession = true; token = "";
+      api("?a=list&page=1").then(function(res){
+        if (res.ok) start("");
+        else { useSession = false; showLogin(""); }
+      }).catch(function(){ useSession = false; showLogin(""); });
+    } else {
+      showLogin("");
+    }
   }
 
   var saved = "";
   try { saved = sessionStorage.getItem(KEY_STORE) || ""; } catch(e){}
-  if (saved && !useSession) {
-    token = saved;
+  if (saved) {
+    token = saved; useSession = false;
     api("?a=list&page=1").then(function(res){
-      if (res.ok) start(saved); else showLogin("");
-    }).catch(function(){ showLogin(""); });
+      if (res.ok) start(saved); else trySession();
+    }).catch(function(){ trySession(); });
   } else {
-    showLogin("");
+    trySession();
   }
 })();
 </script>
