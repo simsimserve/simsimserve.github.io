@@ -192,7 +192,7 @@ footer{margin-top:34px;border-top:1px solid var(--line);background:#fff}
     <div class="stat"><b id="st24">—</b><span class="t-ar">آخر 24 ساعة</span><span class="t-en">last 24 hours</span></div>
   </div>
 
-  <p class="limits"><span class="t-ar"><b>حدود الاستخدام:</b> 10 ميجا للصورة · 10 صور في المرة · 40 رفع في الساعة لكل زائر. الملفات غير الصورية مرفوضة تلقائيًا.</span><span class="t-en"><b>Limits:</b> 10 MB per image · 10 images per batch · 40 uploads per hour per visitor. Non-image files are rejected automatically.</span></p>
+  <p class="limits"><span class="t-ar"><b>حدود الاستخدام:</b> 10 ميجا للصورة · 10 صور في المرة · 100 رفع في الساعة لكل زائر. الملفات غير الصورية مرفوضة تلقائيًا.</span><span class="t-en"><b>Limits:</b> 10 MB per image · 10 images per batch · 100 uploads per hour per visitor. Non-image files are rejected automatically.</span></p>
 
   <!-- إعلان أسفل الصفحة: نفس الفكرة -->
   <div class="ad" id="adBottom" hidden><span class="t-ar">مساحة إعلان</span><span class="t-en">Ad space</span></div>
@@ -246,6 +246,7 @@ footer{margin-top:34px;border-top:1px solid var(--line);background:#fff}
       waiting: "في الانتظار", done: "تم", failed: "فشل", removed: "اتشال",
       tooBig: "أكبر من 10 ميجا", notImage: "مش صورة", empty: "ملف فاضي",
       rate: "عدد الرفعات كتير دلوقتي. استنى شوية وجرب تاني.",
+      full: "مساحة الخدمة اتملت مؤقتًا. جرب تاني بعد شوية.",
       network: "النت قطع. اتأكد من الاتصال وجرب تاني.",
       generic: "الرفع ماقدرش يكمل. جرب تاني.",
       maxFiles: "أقصى عدد صور في المرة 10.",
@@ -270,6 +271,7 @@ footer{margin-top:34px;border-top:1px solid var(--line);background:#fff}
       waiting: "Queued", done: "Done", failed: "Failed", removed: "Removed",
       tooBig: "Over 10 MB", notImage: "Not an image", empty: "Empty file",
       rate: "Too many uploads right now. Wait a bit and try again.",
+      full: "Service storage is full for now. Try again later.",
       network: "Connection lost. Check your network and try again.",
       generic: "Upload failed. Please try again.",
       maxFiles: "Max 10 images at a time.",
@@ -441,6 +443,7 @@ footer{margin-top:34px;border-top:1px solid var(--line);background:#fff}
     if (code === "network") return t("network");
     if (code === "not_image") return t("notImage");
     if (code === "too_large") return t("tooBig");
+    if (code === "storage_full") return t("full");
     return t("generic");
   }
 
