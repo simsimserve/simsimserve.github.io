@@ -42,6 +42,8 @@ a.btn{display:inline-block;background:linear-gradient(120deg,#0f766e,#0ea5a4);co
 
   if (kind === "p") { location.replace("/img/view.html?id=" + encodeURIComponent(code)); return; }
 
+  if (location.pathname.replace(/\/+$/, "") === "/img/admin") { location.replace("/img/admin.html"); return; }
+
   if (kind === "i") {
     fetch(API + "/i/" + encodeURIComponent(code), { method: "HEAD" })
       .then(function(r){

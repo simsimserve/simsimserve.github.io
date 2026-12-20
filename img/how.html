@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" data-lang="ar">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0f766e">
+<title>إزاي تستخدم الموقع — SimSim Upload</title>
+<meta name="description" content="How to use SimSim Upload: steps, examples and FAQ">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%230f766e'/%3E%3Cpath d='M16 8v11m0 0l-4.5-4.5M16 19l4.5-4.5M9 23h14' stroke='white' stroke-width='2.4' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<style>
+*{box-sizing:border-box}
+:root{--ink:#0d1526;--mut:#5c6b82;--line:#e3e8ef;--bg:#f6f8fb;--brand:#0f766e;--brand2:#0ea5a4}
+html,body{margin:0;padding:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.8 system-ui,-apple-system,"Segoe UI",Roboto,"Noto Kufi Arabic","Helvetica Neue",Arial,sans-serif}
+html[data-lang="ar"] .t-en{display:none!important}
+html[data-lang="en"] .t-ar{display:none!important}
+a{color:var(--brand);text-decoration:none}
+a:hover{text-decoration:underline}
+.wrap{max-width:860px;margin:0 auto;padding:0 16px}
+header.top{background:rgba(255,255,255,.92);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:20;backdrop-filter:blur(10px)}
+.top-in{display:flex;align-items:center;gap:12px;height:62px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:800;color:var(--ink)}
+.brand:hover{text-decoration:none}
+.brand svg{width:32px;height:32px}
+nav.links{margin-inline-start:auto;display:flex;align-items:center;gap:6px}
+nav.links a{color:var(--mut);font-size:.9rem;padding:7px 10px;border-radius:10px}
+nav.links a:hover{background:#eef3f6;color:var(--ink);text-decoration:none}
+.lang{border:1px solid var(--line);background:#fff;color:var(--ink);border-radius:999px;padding:6px 12px;font:600 .82rem/1 inherit;cursor:pointer}
+main{padding:24px 0 40px}
+article{background:#fff;border:1px solid var(--line);border-radius:18px;padding:24px;box-shadow:0 1px 2px rgba(16,24,40,.04)}
+h1{font-size:1.5rem;margin:0 0 4px}
+.upd{color:var(--mut);font-size:.84rem;margin:0 0 18px}
+h2{font-size:1.05rem;margin:22px 0 6px}
+h3{font-size:.95rem;margin:16px 0 4px}
+p,li{font-size:.94rem;color:#243349}
+ul,ol{padding-inline-start:20px;margin:6px 0}
+.card2{background:#f4faf9;border:1px solid #dcece9;border-radius:14px;padding:14px 16px;margin:14px 0}
+.card2 p{margin:0;font-size:.9rem;color:#2b4a47}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px;margin:14px 0}
+.step{background:#f8fbfb;border:1px solid #e2eeec;border-radius:14px;padding:14px}
+.step b{display:block;font-size:.9rem;margin-bottom:2px}
+.step span{font-size:.84rem;color:#4a5b72}
+footer{margin-top:26px;border-top:1px solid var(--line);background:#fff}
+.foot{display:flex;gap:12px;flex-wrap:wrap;align-items:center;justify-content:space-between;padding:16px 0;font-size:.84rem;color:var(--mut)}
+.foot nav{display:flex;gap:12px;flex-wrap:wrap}
+@media (max-width:560px){
+  .top-in{height:56px;gap:6px}
+  .brand{font-size:.92rem;gap:7px}
+  .brand svg{width:28px;height:28px}
+  nav.links a{padding:6px 6px;font-size:.8rem}
+  nav.links a.opt{display:none}
+  .lang{padding:5px 9px;font-size:.76rem}
+  article{padding:16px}
+}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="wrap top-in">
+    <a class="brand" href="/img/"><svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="9" fill="#0f766e"/><path d="M16 8v11m0 0l-4.5-4.5M16 19l4.5-4.5M9 23h14" stroke="#fff" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg><span>SimSim Upload</span></a>
+    <nav class="links">
+      <a href="/img/"><span class="t-ar">رفع صور</span><span class="t-en">Upload</span></a>
+      <a href="/img/how.html"><span class="t-ar">إزاي بيشتغل</span><span class="t-en">How it works</span></a>
+      <a class="opt" href="/img/terms.html"><span class="t-ar">الشروط</span><span class="t-en">Terms</span></a>
+      <a class="opt" href="/img/privacy.html"><span class="t-ar">الخصوصية</span><span class="t-en">Privacy</span></a>
+      <button class="lang" id="langBtn" type="button">EN</button>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+<article>
+  <div class="t-ar">
+    <h1>إزاي تستخدم SimSim Upload</h1>
+    <p class="upd">دليل سريع + أسئلة شائعة</p>
+    <p>SimSim Upload خدمة بسيطة لرفع الصور ومشاركتها بلينك قصير. مفيش حساب، مفيش تسجيل، ومفيش إعلانات في وشك وانت بتشتغل.</p>
+
+    <h2>الخطوات</h2>
+    <div class="steps">
+      <div class="step"><b>1. اختار الصورة</b><span>اسحب الصورة على المربع، أو اضغط عليه واختار من جهازك، أو الصقها بـ Ctrl+V.</span></div>
+      <div class="step"><b>2. اختار المدة</b><span>ساعة، يوم، أسبوع، شهر، أو دائم. بعد المدة اللينك بيقف والصورة بتتمسح.</span></div>
+      <div class="step"><b>3. ارفع</b><span>تقدر ترفع لحد 10 صور مرة واحدة، ولكل صورة شريط تقدم لوحده.</span></div>
+      <div class="step"><b>4. انسخ اللينك</b><span>لينك مباشر، صفحة صورة، BBCode أو HTML — وكل واحد بزر نسخ.</span></div>
+    </div>
+
+    <h2>أمثلة استخدام</h2>
+    <ul>
+      <li><b>بيع على السوشيال ميديا:</b> ارفع صور المنتج وخد اللينك المباشر وحطه في منشور أو رسالة.</li>
+      <li><b>شغل مع مصمم أو عميل:</b> ابعت صفحة الصورة بدل ما تتبعت ملفات كبيرة على واتساب.</li>
+      <li><b>منتديات ومدونات:</b> استخدم كود BBCode أو HTML عشان الصورة تظهر جوه الموضوع.</li>
+      <li><b>مشاركة سريعة مع أدوات الذكاء الاصطناعي:</b> الصق اللينك في الأداة اللي بتستخدمها بدل ما ترفع الملف كل مرة.</li>
+      <li><b>ملفات مؤقتة:</b> اختار ساعة أو يوم للملفات اللي مش عايزها تفضل على النت.</li>
+    </ul>
+
+    <h2>أسئلة شائعة</h2>
+    <h3>هل الخدمة مجانية؟</h3>
+    <p>أيوه، مجانية بالكامل وبدون حساب.</p>
+    <h3>إيه الحدود؟</h3>
+    <p>10 ميجابايت للصورة، 10 صور في المرة، و100 رفع في الساعة لكل زائر. الصيغ المدعومة: JPG وPNG وWebP وGIF.</p>
+    <h3>مين يقدر يشوف صورتي؟</h3>
+    <p>أي حد معاه اللينك بس. مفيش صفحة بتعرض كل الصور، ومفيش بحث، والصور مش مفهرسة في محركات البحث.</p>
+    <h3>إزاي أمسح صورة قبل ميعادها؟</h3>
+    <p>بعد الرفع بيظهر «لينك الحذف» — احتفظ بيه. افتحه في أي وقت واضغط «امسح الصورة».</p>
+    <h3>إيه اللي بيحصل بعد انتهاء المدة؟</h3>
+    <p>اللينك بيقف، والصورة بتتمسح من التخزين تلقائيًا.</p>
+    <h3>هل بتستخدموا الصور بتاعتي في حاجة؟</h3>
+    <p>لأ. الصور بتتخزن لتقديم الخدمة بس، ومحدش بيشوفها غير اللي معاه اللينك.</p>
+    <h3>ممكن أرفع أي نوع صور؟</h3>
+    <p>ممنوع أي محتوى مخالف للقانون أو حقوق النشر. راجع <a href="/img/terms.html">شروط الاستخدام</a>.</p>
+  </div>
+
+  <div class="t-en">
+    <h1>How to use SimSim Upload</h1>
+    <p class="upd">A quick guide plus frequently asked questions</p>
+    <p>SimSim Upload is a simple image host: upload a picture, get a short link. No account, no sign-up.</p>
+
+    <h2>Steps</h2>
+    <div class="steps">
+      <div class="step"><b>1. Pick an image</b><span>Drag it onto the box, click to choose from your device, or paste with Ctrl+V.</span></div>
+      <div class="step"><b>2. Choose an expiry</b><span>1 hour, 1 day, 1 week, 1 month or forever. After that the link stops and the file is deleted.</span></div>
+      <div class="step"><b>3. Upload</b><span>Up to 10 images at once, each with its own progress bar.</span></div>
+      <div class="step"><b>4. Copy a link</b><span>Direct link, image page, BBCode or HTML — each with a copy button.</span></div>
+    </div>
+
+    <h2>Example uses</h2>
+    <ul>
+      <li><b>Selling on social media:</b> upload product photos and paste the direct link in a post or message.</li>
+      <li><b>Working with a designer or client:</b> send the image page instead of large files on chat apps.</li>
+      <li><b>Forums and blogs:</b> use the BBCode or HTML snippet to embed the image in a thread.</li>
+      <li><b>Sharing with AI tools:</b> paste the link instead of uploading the file again.</li>
+      <li><b>Temporary files:</b> pick 1 hour or 1 day for anything you do not want online long.</li>
+    </ul>
+
+    <h2>FAQ</h2>
+    <h3>Is it free?</h3>
+    <p>Yes, completely free and no account needed.</p>
+    <h3>What are the limits?</h3>
+    <p>10 MB per image, 10 images per batch, and 100 uploads per hour per visitor. Supported formats: JPG, PNG, WebP and GIF.</p>
+    <h3>Who can see my image?</h3>
+    <p>Only someone holding the link. There is no gallery, no search, and images are not indexed by search engines.</p>
+    <h3>How do I delete an image early?</h3>
+    <p>After uploading you get a delete link — keep it. Open it any time and press Delete.</p>
+    <h3>What happens after the expiry?</h3>
+    <p>The link stops working and the file is deleted from storage automatically.</p>
+    <h3>Do you use my images for anything?</h3>
+    <p>No. Images are stored only to provide the service, and nobody sees them without the link.</p>
+    <h3>Can I upload anything?</h3>
+    <p>No unlawful or copyright-infringing content. See the <a href="/img/terms.html">Terms of Use</a>.</p>
+  </div>
+</article>
+</main>
+
+<footer>
+  <div class="wrap foot">
+    <div>© <span id="yr">2026</span> SimSim Upload</div>
+    <nav>
+      <a href="/img/how.html"><span class="t-ar">إزاي بيشتغل</span><span class="t-en">How it works</span></a>
+      <a href="/img/about.html"><span class="t-ar">من نحن</span><span class="t-en">About</span></a>
+      <a href="/img/contact.html"><span class="t-ar">اتصل بنا</span><span class="t-en">Contact</span></a>
+      <a href="/img/terms.html"><span class="t-ar">شروط الاستخدام</span><span class="t-en">Terms</span></a>
+      <a href="/img/privacy.html"><span class="t-ar">سياسة الخصوصية</span><span class="t-en">Privacy</span></a>
+    </nav>
+  </div>
+</footer>
+
+<script>
+(function(){
+  var lang = "ar";
+  try { lang = localStorage.getItem("ssu-lang") || "ar"; } catch(e){}
+  function apply(l){
+    lang = l;
+    document.documentElement.setAttribute("data-lang", l);
+    document.documentElement.lang = l;
+    document.documentElement.dir = (l === "ar") ? "rtl" : "ltr";
+    document.getElementById("langBtn").textContent = (l === "ar") ? "EN" : "عربي";
+    try { localStorage.setItem("ssu-lang", l); } catch(e){}
+  }
+  document.getElementById("langBtn").addEventListener("click", function(){ apply(lang === "ar" ? "en" : "ar"); });
+  document.getElementById("yr").textContent = String(new Date().getFullYear());
+  apply(lang);
+})();
+</script>
+</body>
+</html>
