@@ -35,7 +35,7 @@ img{max-width:100%;border-radius:12px;margin:0 0 14px}
   if (!/^[a-zA-Z0-9_-]{3,20}$/.test(code)) return;
 
   if (kind === "p") {
-    location.replace("/img/view.html?id=" + encodeURIComponent(code));
+    location.replace("https://reyaptrrovkkxjowlnws.supabase.co/functions/v1/site/p/" + encodeURIComponent(code));
     return;
   }
 
