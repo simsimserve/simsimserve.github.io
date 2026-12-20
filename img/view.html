@@ -267,7 +267,7 @@ footer{margin-top:26px;border-top:1px solid var(--line);background:#fff}
   });
 
   $("share").addEventListener("click", function(){
-    var pageUrl = location.href.split("#")[0].split("&t=")[0];
+    var pageUrl = data && data.code ? ("https://simsimserve.github.io/p/" + data.code) : location.href.split("#")[0].split("&t=")[0];
     if (navigator.share) {
       navigator.share({ title: "SimSim Upload", text: t("shareTxt"), url: pageUrl }).catch(function(){});
     } else {
@@ -275,7 +275,10 @@ footer{margin-top:26px;border-top:1px solid var(--line);background:#fff}
     }
   });
 
-  $("copy").addEventListener("click", function(){ copyText(location.href.split("&t=")[0], $("copy"), ".t-" + lang); });
+  $("copy").addEventListener("click", function(){
+    var shortPage = data && data.code ? ("https://simsimserve.github.io/p/" + data.code) : location.href.split("&t=")[0];
+    copyText(shortPage, $("copy"), ".t-" + lang);
+  });
 
   var delArmed = false;
   if (tok) {

@@ -85,6 +85,10 @@ button.go.busy{opacity:.85}
 .lk button.ok{background:#e7f6f1;border-color:#b7e3d3;color:#0b6b4f}
 .res .del{margin-top:9px;border-top:1px dashed var(--line);padding-top:9px}
 .res .del p{margin:0 0 6px;font-size:.76rem;color:var(--warn)}
+.coderow{display:flex;gap:8px;align-items:center;margin-top:9px;flex-wrap:wrap}
+.code-btn{border:1px solid var(--line);background:#fff;border-radius:9px;padding:7px 11px;font:700 .76rem/1 inherit;color:var(--brandd);cursor:pointer}
+.code-btn:hover{background:#eef6f5}
+.code-state{font-size:.76rem;color:var(--mut)}
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px;margin:26px 0 0}
 .feat{padding:16px;border-radius:16px;background:#fff;border:1px solid var(--line)}
 .feat .i{width:38px;height:38px;border-radius:11px;background:#e9f6f4;color:var(--brand);display:grid;place-items:center;margin-bottom:8px}
@@ -261,7 +265,8 @@ footer{margin-top:34px;border-top:1px solid var(--line);background:#fff}
       network: "النت قطع. اتأكد من الاتصال وجرب تاني.",
       generic: "الرفع ماقدرش يكمل. جرب تاني.",
       maxFiles: "أقصى عدد صور في المرة 10.",
-      direct: "مباشر", page: "صفحة", bb: "BBCode", html: "HTML", manage: "الحذف",
+      direct: "مباشر قصير", page: "صفحة الصورة", bb: "BBCode", html: "HTML", manage: "الحذف",
+      custom: "تخصيص الكود", codePrompt: "اكتب كود قصير للصورة (حروف إنجليزي وأرقام، من 3 لـ 20 حرف):", codeTaken: "الكود محجوز، جرّب كود تاني.", codeBad: "الكود لازم حروف إنجليزي وأرقام، من 3 لـ 20 حرف.", codeOk: "اتظبط ✓",
       copy: "نسخ", copied: "اتنسخ ✓",
       keep: "لينك الحذف ده يخصك انت بس — احتفظ بيه لو عايز تمسح الصورة قبل ميعادها.",
       exp: function(v){
@@ -286,7 +291,8 @@ footer{margin-top:34px;border-top:1px solid var(--line);background:#fff}
       network: "Connection lost. Check your network and try again.",
       generic: "Upload failed. Please try again.",
       maxFiles: "Max 10 images at a time.",
-      direct: "Direct", page: "Page", bb: "BBCode", html: "HTML", manage: "Delete",
+      direct: "Short direct", page: "Image page", bb: "BBCode", html: "HTML", manage: "Delete",
+      custom: "Custom code", codePrompt: "Pick a short code for this image (letters and digits, 3-20 chars):", codeTaken: "That code is taken, try another.", codeBad: "Code must be letters and digits, 3-20 characters.", codeOk: "Saved ✓",
       copy: "Copy", copied: "Copied ✓",
       keep: "This delete link is yours only — keep it if you may want to remove the image early.",
       exp: function(v){
@@ -472,48 +478,92 @@ footer{margin-top:34px;border-top:1px solid var(--line);background:#fff}
     document.body.removeChild(ta);
   }
 
+  function linksFor(j){
+    var short = j.shortUrl || (API + "/i/" + j.code);
+    var page = j.pageUrl || (PAGE.replace("view.html?id=", "") + j.code);
+    return [
+      [t("direct"), short],
+      [t("page"), page],
+      [t("bb"), "[img]" + short + "[/img]"],
+      [t("html"), '<a href="' + page + '"><img src="' + short + '" alt=""></a>']
+    ];
+  }
+
+  function paint(card, j){
+    var rows = card.querySelectorAll(".lk");
+    var data = linksFor(j);
+    data.forEach(function(pair, i){
+      var row = rows[i];
+      if (!row) return;
+      row.querySelector("label").textContent = pair[0];
+      row.querySelector("input").value = pair[1];
+      var b = row.querySelector("button");
+      if (!b.dataset.wired) {
+        b.dataset.wired = "1";
+        b.addEventListener("click", function(){ copyText(row.querySelector("input").value, b); });
+      }
+      b.textContent = t("copy");
+    });
+    var delRow = card.querySelector(".del .lk");
+    delRow.querySelector("label").textContent = t("manage");
+    delRow.querySelector("input").value = j.delUrl || "";
+    var db = delRow.querySelector("button");
+    if (!db.dataset.wired) {
+      db.dataset.wired = "1";
+      db.addEventListener("click", function(){ copyText(delRow.querySelector("input").value, db); });
+    }
+    db.textContent = t("copy");
+    card.querySelector(".del p").textContent = t("keep");
+    var codeBtn = card.querySelector(".code-btn");
+    if (codeBtn) codeBtn.textContent = t("custom");
+  }
+
   function addResult(j){
     var card = document.createElement("div");
     card.className = "res";
-    var direct = j.url;
-    var page = j.pageUrl || (PAGE + "?id=" + j.id);
-    var bb = "[img]" + direct + "[/img]";
-    var html = '<a href="' + page + '"><img src="' + direct + '" alt=""></a>';
+    var short = j.shortUrl || (API + "/i/" + j.code);
+    var page = j.pageUrl || "";
     card.innerHTML =
       '<div class="head"><img alt=""><div class="t"><b></b><span></span></div></div>' +
       '<div class="lk"><label></label><input readonly><button type="button"></button></div>' +
       '<div class="lk"><label></label><input readonly><button type="button"></button></div>' +
       '<div class="lk"><label></label><input readonly><button type="button"></button></div>' +
       '<div class="lk"><label></label><input readonly><button type="button"></button></div>' +
-      '<div class="del"><p></p><div class="lk"><label></label><input readonly><button type="button"></button></div></div>';
-    card.querySelector(".head img").src = direct;
-    card.querySelector(".head b").textContent = j.name || j.id;
-    var expTxt = (j.expAt === 0) ? T[lang].exp(0) : new Date(j.expAt * 1000).toLocaleString(lang === "ar" ? "ar-EG" : "en-GB", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" });
+      '<div class="del"><p></p><div class="lk"><label></label><input readonly><button type="button"></button></div></div>' +
+      '<div class="coderow"><button class="code-btn" type="button"></button><span class="code-state"></span></div>';
+    card.querySelector(".head img").src = short;
+    card.querySelector(".head b").textContent = j.name || j.code || j.id;
+    var expTxt = (j.expAt === 0) ? T[lang].exp(0) : new Date((j.expAt ? j.expAt * 1000 : Date.parse(j.expiresAt)) || Date.now()).toLocaleString(lang === "ar" ? "ar-EG" : "en-GB", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" });
     card.querySelector(".head span").textContent = human(j.size) + " · " + expTxt;
 
-    var rows = card.querySelectorAll(".lk");
-    var data = [
-      [t("direct"), direct],
-      [t("page"), page],
-      [t("bb"), bb],
-      [t("html"), html]
-    ];
-    data.forEach(function(pair, i){
-      var row = rows[i];
-      row.querySelector("label").textContent = pair[0];
-      row.querySelector("input").value = pair[1];
-      var b = row.querySelector("button");
-      b.textContent = t("copy");
-      b.addEventListener("click", function(){ copyText(pair[1], b); });
-    });
+    paint(card, j);
 
-    var delRow = card.querySelector(".del .lk");
-    card.querySelector(".del p").textContent = t("keep");
-    delRow.querySelector("label").textContent = t("manage");
-    delRow.querySelector("input").value = j.delUrl || (page + "&t=");
-    var db = delRow.querySelector("button");
-    db.textContent = t("copy");
-    db.addEventListener("click", function(){ copyText(delRow.querySelector("input").value, db); });
+    var codeBtn = card.querySelector(".code-btn");
+    codeBtn.addEventListener("click", function(){
+      var state = card.querySelector(".code-state");
+      var v = (window.prompt(t("codePrompt"), j.code || "") || "").trim().toLowerCase();
+      if (!v) return;
+      if (!/^[a-z0-9_-]{3,20}$/.test(v)) { state.textContent = t("codeBad"); return; }
+      var tok = (j.delUrl || "").split("t=")[1] || "";
+      state.textContent = "…";
+      fetch(API + "?a=claim", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ id: j.id, t: tok, code: v })
+      }).then(function(r){ return r.json().then(function(x){ return { ok: r.ok, x: x }; }); })
+        .then(function(res){
+          if (res.ok && res.x && res.x.ok) {
+            j.code = res.x.code;
+            j.shortUrl = res.x.shortUrl;
+            j.pageUrl = res.x.pageUrl;
+            paint(card, j);
+            state.textContent = t("codeOk");
+            card.querySelector(".head img").src = j.shortUrl;
+          } else {
+            state.textContent = (res.x && res.x.error === "code_taken") ? t("codeTaken") : t("codeBad");
+          }
+        }).catch(function(){ state.textContent = t("codeBad"); });
+    });
 
     results.insertBefore(card, results.firstChild);
   }
