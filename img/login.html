@@ -145,7 +145,8 @@ footer{margin-top:10px;text-align:center;font-size:.8rem;color:var(--mut)}
       welcome: "تم إنشاء الحساب. جاري التحويل…",
       loginOk: "دخلت بنجاح. جاري التحويل…",
       newPass: "اكتب كلمة السر الجديدة.",
-      fail: "حصلت مشكلة، جرّب تاني."
+      fail: "حصلت مشكلة، جرّب تاني.",
+      badEmail: "الإيميل ده غير صالح — اكتب إيميل حقيقي."
     },
     en: {
       bad: "Wrong email or password.",
@@ -157,7 +158,8 @@ footer{margin-top:10px;text-align:center;font-size:.8rem;color:var(--mut)}
       welcome: "Account created. Redirecting…",
       loginOk: "Signed in. Redirecting…",
       newPass: "Choose a new password.",
-      fail: "Something went wrong, try again."
+      fail: "Something went wrong, try again.",
+      badEmail: "That email address is not valid — use a real one."
     }
   };
   function t(k){ return (T[lang] || T.ar)[k]; }
@@ -166,6 +168,7 @@ footer{margin-top:10px;text-align:center;font-size:.8rem;color:var(--mut)}
     if (/invalid_credentials|invalid login/i.test(m)) return t("bad");
     if (/already registered|already been registered|user_already_exists/i.test(m)) return t("exists");
     if (/password.*(short|length)|weak_password/i.test(m)) return t("weak");
+    if (/is invalid|email_address_invalid|invalid email/i.test(m)) return t("badEmail");
     if (/network|failed to fetch|http_0/i.test(m)) return t("net");
     return m || t("fail");
   }
