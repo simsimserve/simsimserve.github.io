@@ -174,7 +174,7 @@ footer{margin:22px 0 30px;text-align:center;font-size:.76rem;color:var(--mut)}
       if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(url).then(done).catch(function(){ try{ document.execCommand("copy"); done(); }catch(e){} });
       else { try { document.execCommand("copy"); done(); } catch(e){} }
     };
-    d.appendChild(inp); d.appendChild(b);
+    d.appendChild(tag); d.appendChild(inp); d.appendChild(b);
     return d;
   }
 
