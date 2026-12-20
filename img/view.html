@@ -13,6 +13,7 @@
 html,body{margin:0;padding:0}
 body{background:var(--bg);color:var(--ink);font:16px/1.7 system-ui,-apple-system,"Segoe UI",Roboto,"Noto Kufi Arabic","Helvetica Neue",Arial,sans-serif;-webkit-text-size-adjust:100%}
 html[data-lang="ar"] .t-en{display:none!important}
+[hidden]{display:none!important}
 html[data-lang="en"] .t-ar{display:none!important}
 a{color:var(--brand);text-decoration:none}
 a:hover{text-decoration:underline}
@@ -147,7 +148,9 @@ footer{margin-top:26px;border-top:1px solid var(--line);background:#fff}
       size: "الحجم", type: "النوع", exp: "الانتهاء", forever: "دائم",
       copied: "اتنسخ ✓", copy: "انسخ اللينك",
       shareTxt: "صورة على SimSim Upload",
-      confirm: "متأكد إنك عايز تمسح الصورة؟ مش هينفع ترجعها.",
+      confirm: "متأكد؟ اضغط «امسح الصورة» تاني خلال 6 ثواني. مش هينفع ترجعها.",
+      confirmBtn: "متأكد؟ امسح",
+      del: "امسح الصورة",
       deleting: "بيمسح…", deleted: "الصورة اتمسحت نهائيًا.", delFail: "مش قادر أمسح. جرّب تاني.",
       dlFail: "التحميل فشل. جرّب تاني."
     },
@@ -160,7 +163,9 @@ footer{margin-top:26px;border-top:1px solid var(--line);background:#fff}
       size: "Size", type: "Type", exp: "Expires", forever: "Never",
       copied: "Copied ✓", copy: "Copy link",
       shareTxt: "Image on SimSim Upload",
-      confirm: "Delete this image for good? This can't be undone.",
+      confirm: "Are you sure? Press Delete again within 6 seconds. This can't be undone.",
+      confirmBtn: "Yes, delete",
+      del: "Delete image",
       deleting: "Deleting…", deleted: "Image permanently deleted.", delFail: "Couldn't delete. Try again.",
       dlFail: "Download failed. Try again."
     }
@@ -262,10 +267,26 @@ footer{margin-top:26px;border-top:1px solid var(--line);background:#fff}
 
   $("copy").addEventListener("click", function(){ copyText(location.href.split("&t=")[0], $("copy"), ".t-" + lang); });
 
+  var delArmed = false;
   if (tok) {
     $("delbox").hidden = false;
     $("delBtn").addEventListener("click", function(){
-      if (!confirm(t("confirm"))) return;
+      var st0 = $("delState");
+      if (!delArmed) {
+        delArmed = true;
+        st0.textContent = t("confirm");
+        var lab = $("delBtn").querySelector(".t-" + lang);
+        if (lab) lab.textContent = t("confirmBtn");
+        setTimeout(function(){
+          if (!delArmed) return;
+          delArmed = false;
+          st0.textContent = "";
+          var l2 = $("delBtn").querySelector(".t-" + lang);
+          if (l2) l2.textContent = t("del");
+        }, 6000);
+        return;
+      }
+      delArmed = false;
       var st = $("delState");
       st.textContent = t("deleting");
       fetch(API + "?a=delete", {
